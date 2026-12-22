@@ -1,0 +1,232 @@
+---
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Camera,
+} from "@lucide/astro";
+import type { CollectionEntry } from "astro:content";
+import Brand from "../shared/Brand.astro";
+import { business } from "../../config/business";
+
+interface Props {
+  services: CollectionEntry<"services">[];
+}
+const services = Astro.props.services.filter((service) => service.data.landing);
+const localQuote =
+  Astro.url.pathname === "/" ||
+  services.some(({ id }) => Astro.url.pathname.startsWith("/" + id + "/"));
+const links = [
+  ["Inicio", "/"],
+  ["Tipos de eventos", "/#eventos"],
+  ["Packs", "/#packs"],
+  ["Galería de eventos", "/#galeria"],
+  ["Galería de videos", "/cabina-360/#galeria"],
+  ["Traslado de inflables", "/juegos-inflables/#cobertura"],
+  ["Preguntas frecuentes", "/#preguntas"],
+];
+---
+
+<footer class="bg-ink text-white">
+  <div class="ribbon" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="columns">
+      <div class="identity">
+        <Brand />
+        <p>Juegos y entretención para celebraciones en la Región del Maule.</p>
+        <a class="btn" href={localQuote ? "#cotizar" : "/#cotizar"}>
+          Cotizar mi evento <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <nav aria-label="Servicios de Enfiesta">
+        <h2>Servicios</h2>
+        <ul>
+          {services.map(({ id, data }) => (
+            <li>
+              <a href={"/" + id + "/"}>{data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Enlaces útiles">
+        <h2>Explora</h2>
+        <ul>
+          {links.map(([name, href]) => (
+            <li>
+              <a href={href}>{name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="contact">
+        <h2>Contacto</h2>
+        <address>
+          <span>
+            <MapPin aria-hidden="true" />
+            {business.city}, {business.region}
+          </span>
+          <a href={"tel:" + business.phone.replaceAll(" ", "")}>
+            <Phone aria-hidden="true" />
+            {business.phone}
+          </a>
+          <a href={"mailto:" + business.email}>
+            <Mail aria-hidden="true" />
+            {business.email}
+          </a>
+          <a
+            href={"https://www.instagram.com/" + business.instagram + "/"}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={"Instagram de Enfiesta, @" + business.instagram}
+          >
+            <Camera aria-hidden="true" />@{business.instagram}
+          </a>
+          <a
+            class="chat"
+            href={"https://wa.me/" + business.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle aria-hidden="true" />
+            Escríbenos por WhatsApp
+          </a>
+        </address>
+      </div>
+    </div>
+    <div class="bottom">
+      <small>
+        © {new Date().getFullYear()} {business.name} · Chile
+      </small>
+      <a href="#inicio">
+        Volver arriba <ArrowUp size={17} aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</footer>
+<style>
+  .ribbon {
+    height: 5px;
+    background: linear-gradient(
+      to right,
+      var(--color-primary) 0 40%,
+      var(--color-secondary) 40% 70%,
+      var(--color-sky-party) 70% 90%,
+      var(--color-lime-party) 90%
+    );
+  }
+  .columns {
+    display: grid;
+    gap: 2rem 1rem;
+    padding: 2.75rem 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .identity,
+  .contact {
+    grid-column: 1/-1;
+  }
+  .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+  }
+  .identity :global(img) {
+    width: 8rem;
+  }
+  .identity p {
+    max-width: 28ch;
+    color: var(--color-line);
+  }
+  h2 {
+    font-size: 1.3rem;
+    letter-spacing: -0.015em;
+    margin-bottom: 1rem;
+    color: var(--color-sky-party);
+  }
+  nav a,
+  address a,
+  address span,
+  .bottom a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: fit-content;
+    min-height: 2.35rem;
+    padding: 0.38rem 0;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  address {
+    font-style: normal;
+  }
+  address :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--color-sky-party);
+    flex: none;
+  }
+  .chat,
+  .chat :global(svg) {
+    color: var(--color-lime-party);
+    font-weight: 700;
+  }
+  footer a:not(.btn):hover {
+    color: var(--color-lime-party);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  footer :global(a:focus-visible) {
+    outline-color: var(--color-lime-party);
+  }
+  .bottom {
+    border-top: 1px solid #ffffff38;
+    padding: 1.25rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .bottom small {
+    color: var(--color-line);
+    font-size: 0.86rem;
+  }
+  .bottom a {
+    font-weight: 700;
+  }
+  @media (max-width: 29rem) {
+    nav a {
+      font-size: 0.875rem;
+    }
+    .bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+  }
+  @media (min-width: 40rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+    .identity,
+    .contact {
+      grid-column: auto;
+    }
+    .contact {
+      grid-area: 1/2;
+    }
+  }
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: 1.35fr 1fr 1fr 1.2fr;
+      padding: 3.5rem 0;
+      gap: 1.75rem;
+    }
+    .contact {
+      grid-area: auto;
+    }
+  }
+</style>

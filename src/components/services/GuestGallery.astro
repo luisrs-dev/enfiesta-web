@@ -1,0 +1,99 @@
+---
+import { Image } from "astro:assets";
+import { ArrowRight, Expand, QrCode, X } from "@lucide/astro";
+import gallery from "../../assets/cabina/galeria-invitados.png";
+---
+
+<section
+  id="descargas"
+  aria-labelledby="guest-title"
+  class="bg-secondary-hover text-white"
+>
+  <div class="wrap grid items-center gap-10 py-14 lg:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div class="lg:order-last">
+      <span class="eyebrow text-lime-party!">
+        <QrCode aria-hidden="true" size={20} />
+        Galería para invitados
+      </span>
+      <h2 id="guest-title">
+        Tu video en el celular{" "}
+        <span class="text-lime-party">antes de que termine la fiesta</span>
+      </h2>
+      <p class="text-white! text-lg">
+        Cada evento tiene su propia galería web. Tus invitados escanean el
+        código QR, buscan su video entre las miniaturas y tocan{" "}
+        <strong>«Descargar video»</strong> para guardarlo o compartirlo al
+        instante.
+      </p>
+      <a
+        class="mt-7 inline-flex items-center gap-3 font-bold underline underline-offset-4"
+        href="#cotizar"
+      >
+        Cotizar mi evento <ArrowRight size={19} aria-hidden="true" />
+      </a>
+    </div>
+    <button
+      id="show-preview"
+      aria-haspopup="dialog"
+      class="min-w-0 overflow-hidden rounded-2xl bg-ink text-white border border-white/30 shadow-xl cursor-zoom-in focus-visible:outline-lime-party!"
+    >
+      <span class="flex items-center gap-2 px-4 py-3 text-sm font-bold">
+        <span
+          aria-hidden="true"
+          class="size-2.5 rounded-full bg-primary"
+        ></span>
+        <span
+          aria-hidden="true"
+          class="size-2.5 rounded-full bg-sky-party"
+        ></span>
+        <span
+          aria-hidden="true"
+          class="size-2.5 rounded-full bg-lime-party"
+        ></span>
+        <span class="ml-auto">Ampliar ejemplo</span>
+        <Expand size={16} aria-hidden="true" />
+      </span>
+      <Image
+        src={gallery}
+        alt="Galería web del evento con miniaturas y un botón de descarga por video"
+        widths={[480, 800, 1200]}
+        sizes="(min-width:1024px) 580px, 90vw"
+        class="block w-full aspect-[1300/982] object-cover object-top"
+      />
+    </button>
+  </div>
+  <dialog
+    aria-label="Ejemplo de galería para invitados"
+    class="m-auto bg-ink text-white rounded-xl w-[min(94vw,960px)] max-h-[90dvh] backdrop:bg-black/80"
+  >
+    <form
+      method="dialog"
+      class="sticky top-0 left-0 bg-ink flex items-center justify-between pl-4 gap-3 text-sm font-bold"
+    >
+      Vista previa de la galería
+      <button
+        aria-label="Cerrar ejemplo"
+        class="p-3 cursor-pointer focus-visible:-outline-offset-4! focus-visible:outline-lime-party!"
+      >
+        <X />
+      </button>
+    </form>
+    <img
+      data-full={gallery.src}
+      width={gallery.width}
+      height={gallery.height}
+      class="w-full min-w-[620px]"
+      alt="Captura completa de la web de invitados con ocho videos del evento y sus botones de descarga"
+    />
+  </dialog>
+</section>
+<script>
+  const preview =
+    document.querySelector<HTMLDialogElement>("#descargas dialog")!;
+  document.getElementById("show-preview")!.onclick = () => {
+    const image = preview.querySelector("img")!;
+    image.src = image.dataset.full!;
+    preview.showModal();
+    preview.scrollTo(0, 0);
+  };
+</script>

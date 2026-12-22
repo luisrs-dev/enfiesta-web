@@ -1,0 +1,73 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Gallery from "../../components/services/Gallery.astro";
+import InflatableCoverage from "../../components/services/InflatableCoverage.astro";
+
+import Inflables from "../../layouts/Inflables.astro";
+import Specs from "../../components/services/Specs.astro";
+export async function getStaticPaths() {
+  const products = await getCollection(
+    "products",
+    (p) => p.data.published && p.data.detail && !!p.body?.trim(),
+  );
+  return products.map((product) => ({
+    params: { slug: product.id },
+    props: { product },
+  }));
+}
+interface Props {
+  product: CollectionEntry<"products">;
+}
+const { product } = Astro.props;
+const { title, description, photos } = product.data;
+const { Content } = await render(product);
+---
+
+<Inflables
+  title={title + " · Arriendo de inflables en el Maule"}
+  model={title}
+  description={`${description} Cotiza el traslado a Talca u otra comuna del Maule.`}
+  image={photos[0].src}
+>
+  <article class="wrap grid gap-8 py-10 md:grid-cols-2 lg:gap-14">
+    <Gallery {photos} {title} views={product.data.views} />
+    <div>
+      <span class="eyebrow">Juegos inflables</span>
+      <h1 class="text-4xl lg:text-5xl mb-4">{title}</h1>
+      <Content />
+      <h2 class="mt-6 text-2xl">Especificaciones</h2>
+      <Specs product={product} />
+      <a class="btn" href="#cotizar">
+        Cotizar este inflable
+      </a>
+    </div>
+  </article>
+  <section class="wrap grid md:grid-cols-2 gap-8 pb-12">
+    <div>
+      <InflatableCoverage />
+      <a
+        class="mt-4 inline-block font-bold text-secondary"
+        href="/juegos-inflables/#modelos"
+      >
+        ← Ver otros inflables
+      </a>
+    </div>
+    <div>
+      <h2 class="text-3xl">Preguntas frecuentes</h2>
+      <details class="py-3 border-b border-line">
+        <summary class="font-bold">¿Cómo sé si cabe en mi patio?</summary>
+        <p>
+          Indica el espacio libre, la altura y el tipo de piso para confirmar el
+          margen de instalación.
+        </p>
+      </details>
+      <details class="py-3">
+        <summary class="font-bold">¿Cómo consulto disponibilidad?</summary>
+        <p>
+          Completa el cotizador con la fecha y la comuna. El modelo ya está
+          seleccionado.
+        </p>
+      </details>
+    </div>
+  </section>
+</Inflables>

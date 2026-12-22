@@ -1,0 +1,144 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { Play, ChevronLeft, ChevronRight, X } from "@lucide/astro";
+interface Props {
+  clips: CollectionEntry<"services">["data"]["clips"];
+}
+const { clips } = Astro.props;
+---
+
+<section class="bg-soft py-16" id="galeria" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <span class="eyebrow">Galería de videos</span>
+    <h2 id="gallery-title">
+      Así se vive la <span class="text-secondary">experiencia 360°</span>
+    </h2>
+    <p class="mb-7 max-w-2xl">
+      Elige un video para ver el giro de la cámara y el diseño personalizado de
+      la fiesta.
+    </p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      {clips.map(({ src, poster, title, duration, alt }, i) => (
+        <button
+          type="button"
+          data-clip={src}
+          data-title={title}
+          aria-haspopup="dialog"
+          aria-label={"Reproducir " + title + ", video " + (i + 1)}
+          class="group cursor-pointer min-w-0 text-left rounded-2xl"
+        >
+          <span class="relative block overflow-hidden rounded-2xl shadow-card bg-ink">
+            <Image
+              src={poster}
+              widths={[300, 480, 720]}
+              sizes="(min-width: 768px) 22vw, 44vw"
+              alt={alt}
+              class="w-full aspect-[9/16] object-cover"
+            />
+            <span class="absolute inset-0 grid place-items-center bg-black/10">
+              <span class="rounded-full p-3 md:p-5 bg-white/95 text-primary-hover group-hover:scale-110 transition-transform">
+                <Play size={24} fill="currentColor" aria-hidden="true" />
+              </span>
+            </span>
+            <span class="absolute right-2 top-2 text-xs text-white font-bold bg-black/75 rounded-full py-1 px-2">
+              {duration}
+            </span>
+          </span>
+          <span class="block mt-3 text-xs text-secondary font-bold uppercase tracking-wider">
+            Video {String(i + 1).padStart(2, "0")}
+          </span>
+          <span class="block mt-1 font-display font-bold text-lg md:text-xl leading-tight">
+            {title}
+          </span>
+        </button>
+      ))}
+    </div>
+    <dialog
+      class="m-auto text-white bg-ink rounded-2xl backdrop:bg-black/85 w-[min(94vw,46dvh)]"
+      aria-label="Reproductor de videos 360°"
+    >
+      <div class="flex justify-between items-center pl-4 text-sm font-bold">
+        <span data-name></span>
+        <button data-close aria-label="Cerrar video" class="p-3 cursor-pointer">
+          <X />
+        </button>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="none"
+        class="block w-full aspect-[9/16] max-h-[calc(95dvh-104px)] bg-black"
+      ></video>
+      <div class="flex items-center justify-between px-2">
+        <button
+          data-prev
+          aria-label="Video anterior"
+          class="cursor-pointer p-3"
+        >
+          <ChevronLeft />
+        </button>
+        <span aria-live="polite" class="text-sm font-bold" data-count></span>
+        <button
+          data-next
+          aria-label="Video siguiente"
+          class="cursor-pointer p-3"
+        >
+          <ChevronRight />
+        </button>
+      </div>
+    </dialog>
+  </div>
+</section>
+<script>
+  const clips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-clip]"),
+  );
+  const dialog = document.querySelector<HTMLDialogElement>("#galeria dialog")!;
+  const player = dialog.querySelector("video")!;
+  let current = 0;
+  function play(index: number) {
+    current = (index + clips.length) % clips.length;
+    const button = clips[current];
+    document.querySelector<HTMLVideoElement>("#video video")?.pause();
+    dialog.querySelector("[data-name]")!.textContent = button.dataset.title!;
+    dialog.querySelector("[data-count]")!.textContent =
+      current + 1 + " de " + clips.length;
+    player.setAttribute("aria-label", button.getAttribute("aria-label")!);
+    player.poster = button.querySelector("img")!.currentSrc;
+    player.src = button.dataset.clip!;
+    if (!dialog.open) dialog.showModal();
+    player.play().catch(() => {
+      /* Los controles nativos permiten iniciar la reproducción manualmente. */
+    });
+  }
+  clips.forEach((clip, i) => (clip.onclick = () => play(i)));
+  dialog
+    .querySelector("[data-prev]")!
+    .addEventListener("click", () => play(current - 1));
+  dialog
+    .querySelector("[data-next]")!
+    .addEventListener("click", () => play(current + 1));
+  dialog
+    .querySelector("[data-close]")!
+    .addEventListener("click", () => dialog.close());
+  dialog.addEventListener("keydown", (e) => {
+    if (e.target === player) return;
+    if (e.key === "ArrowLeft") play(current - 1);
+    if (e.key === "ArrowRight") play(current + 1);
+  });
+  dialog.onclose = () => {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  };
+</script>
+<style>
+  dialog button:focus-visible {
+    outline-color: white;
+    outline-offset: -5px;
+  }
+  :global(html:has(#galeria dialog[open])) {
+    overflow: hidden;
+  }
+</style>

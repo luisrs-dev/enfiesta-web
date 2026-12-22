@@ -1,0 +1,59 @@
+---
+import logo from "../../assets/logo-enfiesta.png";
+import { business } from "../../config/business";
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  robots?: string;
+  canonical?: string;
+  schema?: Record<string, unknown>[];
+}
+const {
+  title,
+  description,
+  image,
+  canonical = Astro.url.pathname,
+  robots = "index,follow",
+  schema = [],
+} = Astro.props;
+const url = new URL(canonical, Astro.site);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<meta name="robots" content={robots} />
+{business.searchVerification && (
+  <meta name="google-site-verification" content={business.searchVerification} />
+)}
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_CL" />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{image && (
+  <>
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:image" content={new URL(image, Astro.site)} />
+  </>
+)}
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: business.name,
+        url: Astro.site,
+        logo: new URL(logo.src, Astro.site),
+      },
+      ...schema,
+    ],
+  }).replaceAll("<", "\\u003c")}
+/>

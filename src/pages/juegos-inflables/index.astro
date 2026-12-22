@@ -1,0 +1,209 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import {
+  ArrowDown,
+  MapPin,
+  Castle,
+  Ruler,
+  Users,
+  ChevronDown,
+} from "@lucide/astro";
+import Inflables from "../../layouts/Inflables.astro";
+import Specs from "../../components/services/Specs.astro";
+import photo from "../../assets/inflables/doble.png";
+import InflatableCoverage from "../../components/services/InflatableCoverage.astro";
+
+const products = (
+  await getCollection("products", (p) => p.data.published)
+).sort((a, b) => a.data.order - b.data.order);
+const questions = [
+  [
+    "¿Qué espacio necesito para instalar un inflable?",
+    "Mide el largo y el ancho disponibles. Si hay techo, agrega la altura libre. Indica si el piso es de pasto, tierra o cemento y si hay escalones o accesos estrechos.",
+  ],
+  [
+    "¿Cómo elijo un juego para distintas edades?",
+    "Cuéntanos las edades de los niños y cuántos jugarían a la vez. Antes de reservar, confirma el rango de edad y la capacidad del modelo que te interesa.",
+  ],
+  [
+    "¿Qué datos necesito para saber el precio?",
+    "Indica fecha, comuna, sector y horario del evento. Si tienes un modelo en mente, agrega su nombre en los comentarios para consultar el valor y la disponibilidad.",
+  ],
+];
+---
+
+<Inflables
+  title="Arriendo de juegos inflables en Talca y el Maule"
+  description={`Arriendo de juegos inflables en Talca con traslados a Linares, Curicó, Constitución y otras comunas del Maule. Compara medidas y cotiza para tu evento.`}
+  image={photo.src}
+>
+  <section class="bg-soft overflow-hidden">
+    <div class="wrap grid gap-10 items-center py-12 md:grid-cols-[1.2fr_1fr] lg:py-16">
+      <div>
+        <span class="eyebrow">
+          <MapPin size={18} />
+          Región del Maule
+        </span>
+        <h1 class="text-[clamp(2.3rem,5vw,4.4rem)]">
+          Arriendo de <span class="text-primary">juegos inflables</span> en
+          Talca y el Maule
+        </h1>
+        <p class="mt-5 text-lg max-w-lg">
+          ¿Tu fiesta es en Linares, Curicó o en la costa del Maule? Nos
+          trasladamos hasta tu evento. Compara las medidas de cada juego y
+          consulta por tu sector.
+        </p>
+        <a
+          class="inline-block mt-3 font-bold text-secondary underline underline-offset-4"
+          href="#cobertura"
+        >
+          Ver cobertura y traslados
+        </a>
+        <div class="mt-7 flex flex-wrap gap-5 items-center">
+          <a class="btn" href="#cotizar">
+            Cotizar inflable
+          </a>
+          <a class="font-bold text-secondary flex gap-2" href="#modelos">
+            {products.length ? "Ver modelos" : "Cómo elegir"}
+            <ArrowDown size={20} />
+          </a>
+        </div>
+      </div>
+      <figure class="relative mx-auto w-full max-w-md">
+        <Image
+          src={photo}
+          alt="Tobogán doble con escalera central y dos pistas azules"
+          priority
+          class="w-full aspect-[6/5] object-cover rounded-[3rem] border-4 border-white shadow-[8px_9px_0_var(--color-secondary)]"
+        />
+      </figure>
+    </div>
+  </section>
+  <section id="modelos" class="wrap py-14">
+    <span class="eyebrow">
+      <Castle />
+      Juegos inflables
+    </span>
+    {products.length > 0 ? (
+      <>
+        <h2>Elige tu inflable</h2>
+        <div class="grid items-start md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {products.map((product) => {
+            const { data, id } = product;
+            const detail = data.detail && product.body?.trim();
+            const url = "/juegos-inflables/" + id + "/";
+            return (
+              <article class="rounded-3xl border border-line shadow-card overflow-hidden">
+                {detail ? (
+                  <a href={url}>
+                    <Image
+                      width={Math.min(data.photos[0].width, 800)}
+                      src={data.photos[0]}
+                      alt={data.title}
+                      class="w-full aspect-[4/3] object-cover"
+                    />
+                  </a>
+                ) : (
+                  <Image
+                    src={data.photos[0]}
+                    alt={data.title}
+                    class="w-full aspect-[4/3] object-cover"
+                  />
+                )}
+                <div class="p-6">
+                  <h3>{data.title}</h3>
+                  <p class="my-3">{data.description}</p>
+                  {detail ? (
+                    <>
+                      <strong>{data.dimensions}</strong>
+                      {data.ages && <p>Edad recomendada: {data.ages}</p>}
+                      <div class="flex flex-wrap items-center gap-4 mt-4">
+                        <a class="font-bold text-secondary" href={url}>
+                          Ver detalles →
+                        </a>
+                        <a href="#cotizar" data-model={data.title} class="btn">
+                          Cotizar
+                        </a>
+                      </div>
+                    </>
+                  ) : (
+                    <details>
+                      <summary class="text-secondary font-bold">
+                        Ver especificaciones
+                      </summary>
+                      <Specs product={product} />
+                      <a href="#cotizar" data-model={data.title} class="btn">
+                        Cotizar este modelo
+                      </a>
+                    </details>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </>
+    ) : (
+      <>
+        <h2>¿Qué inflable cabe en tu evento?</h2>
+        <div class="grid gap-5 md:grid-cols-3">
+          {[
+            [
+              Ruler,
+              "Espacio disponible",
+              "Mide tu patio o salón y considera la altura de techos y ramas.",
+            ],
+            [
+              Users,
+              "Edades y grupo",
+              "Indica las edades y cuántos niños quieren jugar al mismo tiempo.",
+            ],
+            [
+              MapPin,
+              "Lugar y fecha",
+              "Agrega tu comuna y el día del evento para consultar los modelos disponibles.",
+            ],
+          ].map(([Icon, title, copy]) => (
+            <article class="border border-line rounded-3xl shadow-card p-6">
+              <Icon class="text-secondary mb-4" size={32} />
+              <h3>{title}</h3>
+              <p class="mt-2">{copy}</p>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+  <section class="wrap grid gap-10 pb-16 lg:grid-cols-2">
+    <InflatableCoverage />
+    <div>
+      <h2 class="text-3xl">Preguntas frecuentes</h2>
+      {questions.map(([q, a]) => (
+        <details class="group py-4 border-b border-line">
+          <summary class="flex justify-between gap-2 font-bold">
+            {q}
+            <ChevronDown class="shrink-0 group-open:rotate-180" />
+          </summary>
+          <p class="mt-3">{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Inflables>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-model]").forEach(
+    (link) =>
+      (link.onclick = () => {
+        const field = document.querySelector<HTMLTextAreaElement>(
+          'textarea[name="Comentarios"]',
+        )!;
+        field.value =
+          "Modelo: " +
+          link.dataset.model +
+          "\n" +
+          field.value.replace(/^Modelo: .*\n/, "");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }),
+  );
+</script>

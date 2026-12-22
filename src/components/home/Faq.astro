@@ -1,0 +1,128 @@
+---
+import { ArrowRight, ChevronDown, MessagesSquare } from "@lucide/astro";
+import { inflatableCities } from "../../config/business";
+const destinations = new Intl.ListFormat("es-CL").format(inflatableCities);
+const questions = [
+  {
+    question: "¿Cuánto cuesta contratar un servicio para mi evento?",
+    answer:
+      "El valor depende de los servicios que elijas, el horario y el lugar del evento. En el cotizador, indica la fecha, la comuna y la cantidad de invitados. Si ya conoces el recinto y el horario, agrégalos en los comentarios.",
+    links: [["Cotizar por WhatsApp", "#cotizar"]],
+  },
+  {
+    question: "¿Se trasladan fuera de Talca?",
+    answer: `Sí. Con los juegos inflables hemos llegado a ${destinations}. Para otros servicios o localidades, cuéntanos la comuna y el sector para revisar disponibilidad y traslado.`,
+    links: [
+      ["Consultar traslado de inflables", "/juegos-inflables/#cobertura"],
+    ],
+  },
+  {
+    question: "¿Cómo sé si mi fecha está disponible?",
+    answer:
+      "Envíanos la fecha y el horario por WhatsApp para que podamos revisar la agenda. Si tienes más de una fecha posible, incluye las alternativas en el mensaje. La solicitud de cotización por sí sola no reserva la fecha.",
+  },
+  {
+    question: "¿Puedo combinar varios servicios en una sola cotización?",
+    answer:
+      "Sí. Puedes marcar varios servicios en el mismo formulario. Por ejemplo, para un paseo de curso puedes pedir inflables y una fiesta de espuma. Revisaremos si ambos están disponibles para la fecha y el recinto.",
+    links: [
+      ["Juegos inflables", "/juegos-inflables/"],
+      ["Fiesta de espuma", "/fiesta-de-espuma/"],
+    ],
+  },
+  {
+    question: "¿Qué actividad me recomiendan según las edades?",
+    answer:
+      "Cuéntanos las edades de los invitados y cuántas personas quieren participar. Para un grupo de distintas edades, el planetario móvil ofrece una experiencia de astronomía para toda la familia. Si prefieres juegos mecánicos, consulta primero las condiciones de participación de cada equipo.",
+    links: [
+      ["Planetario móvil", "/planetario-movil/"],
+      ["Toro mecánico", "/toro-mecanico/"],
+      ["Reloj mecánico", "/reloj-mecanico/"],
+    ],
+  },
+  {
+    question: "¿Qué espacio necesito para instalar los juegos?",
+    answer:
+      "Mide el largo y el ancho del área libre y, si hay techo, también la altura. Indica el tipo de piso y si hay escalones o puertas estrechas. Las medidas de cada inflable corresponden al juego, así que conviene confirmar el espacio adicional para el montaje.",
+    links: [
+      ["Comparar medidas de los inflables", "/juegos-inflables/#modelos"],
+    ],
+  },
+  {
+    question:
+      "¿Qué diferencia hay entre la cabina fotográfica y la cabina 360°?",
+    answer:
+      "La cabina fotográfica se arrienda por horas con personal a cargo. Puedes agregar fotos con imán, libro de recuerdos y cotillón. La cabina 360° graba videos con el logo del evento que tus invitados descargan al instante con un código QR.",
+    links: [
+      ["Cabina fotográfica", "/cabina-fotografica/"],
+      ["Cabina 360°", "/cabina-360/"],
+    ],
+  },
+  {
+    question:
+      "¿Qué datos necesitan para cotizar una actividad de colegio o empresa?",
+    answer:
+      "Además de la fecha y el lugar, indica la cantidad de participantes, los cursos o equipos y el tiempo disponible. Si la actividad se hará por turnos, agrega el número de grupos y el horario de cada uno.",
+  },
+];
+---
+
+<section
+  id="preguntas"
+  aria-labelledby="faq-title"
+  class="wrap grid items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16 border-t border-line py-14"
+>
+  <div>
+    <span class="eyebrow">
+      <MessagesSquare aria-hidden="true" size={20} />
+      Antes de reservar
+    </span>
+    <h2 id="faq-title">
+      Preguntas <span class="text-secondary">frecuentes</span>
+    </h2>
+    <p class="max-w-md">
+      ¿Tienes otra duda? Cuéntanos qué estás organizando y qué necesitas saber.
+      Puedes dejar tu pregunta en los comentarios del cotizador.
+    </p>
+    <a class="btn mt-6" href="#cotizar">
+      Ir al cotizador <ArrowRight size={18} aria-hidden="true" />
+    </a>
+  </div>
+  <div class="grid gap-3 min-w-0">
+    {questions.map(({ question, answer, links }, i) => (
+      <details
+        open={i === 0}
+        class="group rounded-2xl border border-line open:bg-soft"
+      >
+        <summary class="flex items-center justify-between gap-4 font-bold p-5 rounded-2xl hover:text-secondary group-open:text-secondary-hover">
+          {question}
+          <ChevronDown
+            class="shrink-0 group-open:rotate-180"
+            aria-hidden="true"
+            size={20}
+          />
+        </summary>
+        <div class="px-5 pb-5">
+          <p>{answer}</p>
+          {links && (
+            <div class="flex flex-wrap gap-x-5 gap-y-2 mt-3">
+              {links.map(([label, href]) => (
+                <a
+                  class="font-bold text-secondary underline underline-offset-4 py-1"
+                  href={href}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

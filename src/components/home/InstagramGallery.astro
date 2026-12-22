@@ -1,0 +1,90 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import { ArrowUpRight, Camera } from "@lucide/astro";
+import { business } from "../../config/business";
+const cards = (
+  await getCollection("instagram", (entry) => entry.data.published)
+)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 6);
+const profile = "https://www.instagram.com/" + business.instagram + "/";
+---
+
+{cards.length > 0 && (
+  <section
+    id="galeria"
+    aria-labelledby="instagram-title"
+    class="bg-soft py-14 lg:py-16"
+  >
+    <div class="wrap">
+      <div class="text-center">
+        <span class="eyebrow justify-center">
+          <Camera aria-hidden="true" size={18} />
+          Galería de eventos
+        </span>
+        <h2 id="instagram-title">
+          Así se vive <span class="text-primary">Enfiesta</span>
+        </h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 mt-8">
+        {cards.map(({ data }) => (
+          <a
+            class="frame group relative isolate block overflow-hidden rounded-2xl sm:rounded-3xl bg-ink shadow-card"
+            href={data.post ?? profile}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={
+              data.title +
+              (data.post
+                ? " · Ver publicación en Instagram"
+                : " · Ver perfil de Enfiesta en Instagram")
+            }
+          >
+            <Image
+              src={data.image}
+              alt={data.alt}
+              loading="lazy"
+              widths={[240, 400, 640]
+                .filter((w) => w < data.image.width)
+                .concat(Math.min(data.image.width, 800))}
+              sizes="(min-width:1300px) 380px, (min-width:768px) 30vw, 44vw"
+              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <span class="absolute right-3 top-3 rounded-full bg-ink/75 text-white p-2">
+              <Camera size={18} aria-hidden="true" />
+            </span>
+            <span class="caption absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 px-3 pb-4 pt-12 sm:px-6 sm:pb-5 text-white font-display text-base sm:text-2xl leading-tight font-bold">
+              {data.title}
+              <ArrowUpRight
+                size={21}
+                class="hidden sm:block shrink-0"
+                aria-hidden="true"
+              />
+            </span>
+          </a>
+        ))}
+      </div>
+      <div class="text-center mt-8">
+        <a href={profile} class="btn" target="_blank" rel="noopener noreferrer">
+          <Camera size={20} aria-hidden="true" />
+          Síguenos en Instagram
+        </a>
+        <p class="mt-2 text-secondary font-bold">@{business.instagram}</p>
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .frame {
+    aspect-ratio: 4/3;
+  }
+  .caption {
+    background: linear-gradient(transparent, rgba(21, 9, 36, 0.88) 78%);
+  }
+  @media (max-width: 47.99rem) {
+    .frame {
+      aspect-ratio: 4/5;
+    }
+  }
+</style>

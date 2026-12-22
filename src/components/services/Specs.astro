@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  product: CollectionEntry<"products">;
+}
+const { dimensions, pool, ages, capacity, installation } =
+  Astro.props.product.data;
+---
+
+<dl class="my-4">
+  {[
+    ["Medidas", dimensions],
+    ["Piscina", pool],
+    ["Edades recomendadas", ages],
+    ["Capacidad", capacity],
+    ["Instalación", installation],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => (
+      <div class="border-b border-line py-3">
+        <dt class="font-bold">{label}</dt>
+        <dd>{value}</dd>
+      </div>
+    ))}
+</dl>

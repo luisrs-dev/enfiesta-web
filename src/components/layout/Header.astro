@@ -1,0 +1,171 @@
+---
+import { Menu, ChevronDown, MessageCircle } from "@lucide/astro";
+import Brand from "../shared/Brand.astro";
+import { events } from "../../config/business";
+interface Props {
+  services: { id: string; data: { title: string; landing: boolean } }[];
+}
+const { services } = Astro.props;
+---
+
+<header>
+  <div class="wrap flex items-center justify-between gap-3">
+    <Brand />
+    <nav aria-label="Principal" id="menu">
+      <a
+        href="/"
+        aria-current={Astro.url.pathname === "/" ? "page" : undefined}
+      >
+        Inicio
+      </a>
+      {["Servicios", "Eventos"].map((label, i) => (
+        <details>
+          <summary>
+            {label}
+            <ChevronDown size={16} />
+          </summary>
+          <div>
+            {i
+              ? events.map((event, j) => <a href={"/#evento-" + j}>{event}</a>)
+              : services.map((s) => (
+                  <a href={s.data.landing ? "/" + s.id + "/" : "/#" + s.id}>
+                    {s.data.title}
+                  </a>
+                ))}
+          </div>
+        </details>
+      ))}
+      <a href="/#packs">Packs</a>
+      <a
+        href={
+          ["/cabina-360/", "/planetario-movil/"].includes(Astro.url.pathname)
+            ? "#galeria"
+            : "/#galeria"
+        }
+      >
+        Galería
+      </a>
+    </nav>
+    <a
+      class="btn ml-auto lg:ml-0"
+      href={
+        services.some(
+          (s) =>
+            s.data.landing && Astro.url.pathname.startsWith("/" + s.id + "/"),
+        )
+          ? "#cotizar"
+          : "/#cotizar"
+      }
+    >
+      <MessageCircle size={19} />
+      Cotizar
+    </a>
+    <button aria-label="Menú" aria-expanded="false" aria-controls="menu">
+      <Menu />
+    </button>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector("nav")!;
+  const toggle = document.querySelector("header button")!;
+  function closeMenu() {
+    toggle.setAttribute("aria-expanded", "false");
+    menu.classList.remove("open");
+    menu.querySelectorAll("details").forEach((item) => (item.open = false));
+  }
+  toggle.addEventListener("click", () =>
+    toggle.setAttribute("aria-expanded", String(menu.classList.toggle("open"))),
+  );
+  document.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element) || toggle.contains(e.target)) return;
+    const current = e.target.closest("nav details");
+    if (!current || e.target.closest("a")) closeMenu();
+    else
+      menu.querySelectorAll("details").forEach((item) => {
+        if (item !== current) item.open = false;
+      });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (menu.classList.contains("open")) (toggle as HTMLElement).focus();
+      else menu.querySelector<HTMLElement>("details[open] summary")?.focus();
+      closeMenu();
+    }
+  });
+</script>
+<style>
+  header {
+    position: relative;
+    z-index: 5;
+    background: white;
+    padding: 0.55rem 0;
+  }
+  nav,
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  nav {
+    gap: 2rem;
+    font-size: 0.94rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details {
+    position: relative;
+  }
+  details div {
+    background: white;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card);
+    position: absolute;
+    width: 15rem;
+    top: 2rem;
+  }
+  details a {
+    display: block;
+    padding: 0.55rem;
+  }
+  nav a:hover,
+  summary:hover {
+    color: var(--color-primary-hover);
+  }
+  button {
+    display: none;
+  }
+  @media (max-width: 63.99rem) {
+    button {
+      display: block;
+      padding: 8px;
+    }
+    nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background: white;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+      max-height: 75dvh;
+      overflow: auto;
+    }
+    nav.open {
+      display: grid;
+      gap: 1.2rem;
+    }
+    details div {
+      position: static;
+      box-shadow: none;
+    }
+    .btn {
+      padding: 0.7rem 0.85rem;
+      font-size: 0.88rem;
+    }
+  }
+</style>

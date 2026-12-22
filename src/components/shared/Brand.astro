@@ -1,0 +1,14 @@
+---
+import { Image } from "astro:assets";
+import logo from "../../assets/logo-enfiesta.png";
+---
+
+<a href="/" aria-label="Enfiesta, inicio">
+  <Image
+    src={logo}
+    alt="Enfiesta"
+    width={300}
+    loading="eager"
+    class="h-auto w-[clamp(5rem,10vw,7rem)]"
+  />
+</a>

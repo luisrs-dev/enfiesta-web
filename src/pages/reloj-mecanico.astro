@@ -1,0 +1,28 @@
+---
+import ServiceLanding from "../layouts/ServiceLanding.astro";
+import { PartyPopper, Flag, Trophy } from "@lucide/astro";
+const ideas = [
+  [
+    PartyPopper,
+    "Cumpleaños",
+    "Invita a tus amigos a una ronda de práctica y después cuenten cuántas vueltas logra esquivar cada uno.",
+  ],
+  [
+    Flag,
+    "Alianzas",
+    "Cada alianza elige un representante por ronda. Sumen las vueltas de todos para descubrir qué equipo tiene los mejores reflejos.",
+  ],
+  [
+    Trophy,
+    "Paseos de empresa",
+    "Organiza una copa por áreas. Quienes ganen cada ronda se encuentran en la final del Reloj Demoledor.",
+  ],
+] as const;
+---
+
+<ServiceLanding
+  slug="reloj-mecanico"
+  {ideas}
+  description="Arrienda el Reloj Demoledor en Talca para cumpleaños, alianzas y eventos de empresa. Cotiza el reloj mecánico y consulta disponibilidad en el Maule."
+  intro="¿Saltar o agacharse? En el Reloj Demoledor, las barras giran a distintas alturas. El desafío es esquivarlas sin perder el equilibrio. ¿Cuántas vueltas aguantará tu equipo?"
+/>

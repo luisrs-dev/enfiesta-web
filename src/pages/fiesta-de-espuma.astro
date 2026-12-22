@@ -1,0 +1,28 @@
+---
+import ServiceLanding from "../layouts/ServiceLanding.astro";
+import { Cake, GraduationCap, Sun } from "@lucide/astro";
+const ideas = [
+  [
+    Cake,
+    "Cumpleaños",
+    "Después de cantar el cumpleaños feliz, sorprende a tus invitados con una lluvia de espuma.",
+  ],
+  [
+    GraduationCap,
+    "Paseos de curso",
+    "Cierra el año con una fiesta en la cancha y organiza turnos por curso para que cada grupo tenga su momento.",
+  ],
+  [
+    Sun,
+    "Jornadas de verano",
+    "Combina la espuma con juegos inflables en distintas estaciones para una tarde en familia.",
+  ],
+] as const;
+---
+
+<ServiceLanding
+  slug="fiesta-de-espuma"
+  {ideas}
+  description="Cotiza una fiesta de espuma en Talca para cumpleaños, paseos de curso y jornadas de verano. Mira el cañón de espuma en acción y consulta por tu comuna del Maule."
+  intro="El cañón se enciende y en segundos la cancha se llena de espuma. Dale un cierre refrescante a tu cumpleaños, paseo de curso o fiesta de verano."
+/>

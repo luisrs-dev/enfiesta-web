@@ -1,0 +1,64 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Quote from "../components/home/Quote.astro";
+import { business, inflatableCities } from "../config/business";
+interface Props {
+  title: string;
+  description: string;
+  image: string;
+  model?: string;
+}
+const { title, description, image, model } = Astro.props;
+const crumbs = [
+  ["Inicio", "/"],
+  ["Juegos inflables", "/juegos-inflables/"],
+];
+if (model) crumbs.push([model, Astro.url.pathname]);
+const schema = [
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map(([name, path], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: new URL(path, Astro.site),
+    })),
+  },
+  {
+    "@type": "Service",
+    areaServed: inflatableCities,
+    name: title,
+    description,
+    provider: { "@type": "Organization", name: business.name, url: Astro.site },
+    image: new URL(image, Astro.site),
+    url: new URL(Astro.url.pathname, Astro.site),
+  },
+];
+---
+
+<BaseLayout title={title + " | Enfiesta"} {description} {image} {schema}>
+  <nav
+    aria-label="Ruta de navegación"
+    class="wrap flex flex-wrap gap-2 py-5 text-sm font-semibold"
+  >
+    {crumbs.map(([label, path], i) =>
+      i === crumbs.length - 1 ? (
+        <span aria-current="page">{label}</span>
+      ) : (
+        <>
+          <a class="text-secondary hover:underline" href={path}>
+            {label}
+          </a>
+          <span aria-hidden="true">/</span>
+        </>
+      ),
+    )}
+  </nav>
+  <slot />
+  <Quote services={["Juegos inflables"]} model={model}>
+    <label class="sm:col-span-2">
+      Sector del evento (opcional)
+      <input name="Sector" placeholder="Barrio, localidad o sector rural" />
+    </label>
+  </Quote>
+</BaseLayout>

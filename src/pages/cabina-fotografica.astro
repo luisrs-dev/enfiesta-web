@@ -1,0 +1,122 @@
+---
+import { Picture } from "astro:assets";
+import { Play } from "@lucide/astro";
+import photo from "../assets/cabina-fotos.png";
+import ServiceLanding from "../layouts/ServiceLanding.astro";
+import { BookHeart, Magnet, PartyPopper, Clock, Users } from "@lucide/astro";
+const options = [
+  [
+    BookHeart,
+    "Libro de recuerdos",
+    "Tus invitados dejan una foto junto a una dedicatoria escrita a mano. Al terminar la fiesta, te llevas un álbum con las caras y los mensajes de quienes te acompañaron.",
+  ],
+  [
+    Magnet,
+    "Fotos con imán",
+    "Convierte las fotos de la cabina en imanes para el refrigerador. Cada vez que tus invitados abran la puerta, ahí estará esa pose que improvisaron juntos.",
+  ],
+  [
+    PartyPopper,
+    "Cotillón",
+    "Un sombrero llamativo cambia la foto de grupo. Agrega cotillón para que tus invitados puedan intercambiar accesorios y probar distintas poses.",
+  ],
+] as const;
+---
+
+<ServiceLanding
+  slug="cabina-fotografica"
+  ideas={options}
+  extras={options.map(([, label]) => label)}
+  description="Arrienda una cabina fotográfica por horas en Talca, con personal a cargo. Cotiza libro de recuerdos, fotos con imán y cotillón para tu evento."
+  intro="Junta a tus invitados para la foto que van a querer guardar. Arrienda la cabina por horas, con personal a cargo durante toda la sesión."
+>
+  <div
+    slot="heroMedia"
+    class="relative rounded-[9%] overflow-hidden border-[5px] border-white bg-ink shadow-card"
+  >
+    <video
+      id="cabina-video"
+      class="w-full aspect-square"
+      width="720"
+      height="720"
+      controls
+      playsinline
+      preload="none"
+      aria-label="Cabina fotográfica de Enfiesta en acción"
+      src="/videos/cabina-fotografica.mp4"
+    ></video>
+    <button
+      hidden
+      id="cabina-play"
+      type="button"
+      class="absolute inset-0 cursor-pointer group focus-visible:-outline-offset-4! focus-visible:outline-white!"
+      aria-label="Reproducir video de la cabina fotográfica"
+    >
+      <Picture
+        src={photo}
+        alt=""
+        widths={[320, 500]}
+        formats={["avif", "webp"]}
+        priority
+        class="w-full aspect-square object-cover scale-[1.16]"
+      />
+      <span class="absolute bottom-[10%] left-1/2 -translate-x-1/2 bg-white text-ink rounded-full font-bold inline-flex items-center gap-2 py-3 px-5 whitespace-nowrap group-hover:text-primary-hover">
+        <Play
+          size={18}
+          class="text-primary"
+          fill="currentColor"
+          aria-hidden="true"
+        />{" "}
+        Ver video <span class="text-muted text-sm">0:26</span>
+      </span>
+    </button>
+  </div>
+  <div
+    slot="details"
+    class="grid gap-8 md:grid-cols-2 mb-12 pb-10 border-b border-line"
+  >
+    <article class="flex gap-4">
+      <Clock class="shrink-0 text-secondary" size={30} />
+      <div>
+        <h3>Elige el horario</h3>
+        <p class="mt-2">
+          ¿Fotos durante el cóctel de tu matrimonio o cuando empiece el baile?
+          Indica la hora de inicio y cuántas horas quieres reservar para tu
+          celebración.
+        </p>
+      </div>
+    </article>
+    <article class="flex gap-4">
+      <Users class="shrink-0 text-secondary" size={30} />
+      <div>
+        <h3>Nosotros atendemos la cabina</h3>
+        <p class="mt-2">
+          Nuestro equipo recibe a los invitados, les explica cómo posar frente a
+          la cámara y se encarga de tomar las fotos mientras tú disfrutas de la
+          fiesta.
+        </p>
+      </div>
+    </article>
+  </div>
+  <Fragment slot="heading">
+    Un recuerdo <span class="text-secondary">a tu manera</span>
+  </Fragment>
+</ServiceLanding>
+
+<script>
+  const player = document.querySelector<HTMLVideoElement>("#cabina-video")!;
+  const trigger = document.querySelector<HTMLButtonElement>("#cabina-play")!;
+  trigger.hidden = false;
+  trigger.onclick = () => {
+    trigger.hidden = true;
+    player.focus({ preventScroll: true });
+    player.play().catch(() => {
+      player.controls = true;
+    });
+  };
+  player.onended = () => {
+    trigger.hidden = false;
+    if (document.activeElement === player)
+      trigger.focus({ preventScroll: true });
+  };
+</script>

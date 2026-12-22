@@ -1,0 +1,68 @@
+---
+import { MapPin } from "@lucide/astro";
+import { inflatableDestinations } from "../../config/business";
+---
+
+<section
+  id="cobertura"
+  aria-labelledby="titulo-cobertura"
+  class="bg-secondary-hover text-white rounded-3xl p-6 sm:p-8"
+>
+  <h2 id="titulo-cobertura" class="text-3xl">
+    Cobertura en el Maule
+  </h2>
+  <p class="text-white">
+    Talca es nuestra principal zona de atención. También hemos llevado juegos
+    inflables a otras localidades del Maule. Elige tu destino para cotizar el
+    traslado.
+  </p>
+  <ul class="flex flex-wrap gap-2 my-5">
+    {inflatableDestinations.map(({ commune, sector }) => (
+      <li>
+        <a
+          data-city={commune}
+          data-sector={sector}
+          href="#cotizar"
+          class="flex items-center gap-2 bg-white text-secondary-hover font-bold px-3 py-3 rounded-full hover:bg-soft focus-visible:outline-lime-party!"
+        >
+          <MapPin size={18} aria-hidden="true" />
+          {sector ?? commune}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="text-white">
+    ¿Tu evento es en otra comuna? Indica el sector y la fecha para que podamos
+    revisar la ruta y confirmar disponibilidad.
+  </p>
+  <a
+    data-city=""
+    class="inline-block mt-4 font-bold underline underline-offset-4 focus-visible:outline-lime-party!"
+    href="#cotizar"
+  >
+    Consultar por otra comuna
+  </a>
+</section>
+<script>
+  const field = document.querySelector<HTMLInputElement>(
+    '#cotizar input[name="Comuna"]',
+  )!;
+  const sector = document.querySelector<HTMLInputElement>(
+    '#cotizar input[name="Sector"]',
+  )!;
+  document.querySelectorAll<HTMLAnchorElement>("[data-city]").forEach((link) =>
+    link.addEventListener("click", () => {
+      if (
+        field.value !== link.dataset.city ||
+        link.dataset.sector ||
+        sector.value === sector.dataset.prefilled
+      ) {
+        sector.value = link.dataset.sector ?? "";
+        sector.dataset.prefilled = sector.value;
+      }
+      field.value = link.dataset.city!;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus({ preventScroll: true });
+    }),
+  );
+</script>

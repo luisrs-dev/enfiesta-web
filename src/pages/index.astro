@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import InstagramGallery from "../components/home/InstagramGallery.astro";
+import Faq from "../components/home/Faq.astro";
+import Hero from "../components/home/Hero.astro";
+import Card from "../components/services/Card.astro";
+import Quote from "../components/home/Quote.astro";
+import { getCollection } from "astro:content";
+import EventPicker from "../components/home/EventPicker.astro";
+import { business } from "../config/business";
+import photo from "../assets/hero-temporal.png";
+import { Sparkles, MessageCircle } from "@lucide/astro";
+const services = (
+  await getCollection("services", (s) => s.data.published)
+).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Juegos inflables y entretención en el Maule | Enfiesta"
+  description="Cotiza el arriendo de juegos inflables, cabina 360°, toro mecánico y más para cumpleaños, matrimonios y eventos en la Región del Maule."
+  image={photo.src}
+>
+  <Hero />
+  <section id="servicios" class="wrap py-16">
+    <div class="eyebrow justify-center">
+      <Sparkles size={18} />
+      Nuestros servicios
+    </div>
+    <h2 class="text-center">
+      Elige la <span class="text-secondary">diversión</span>
+    </h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-9">
+      {services.map((service) => (
+        <Card service={service} />
+      ))}
+    </div>
+  </section>
+  <EventPicker {services} />
+  <section
+    id="packs"
+    class="wrap flex flex-wrap gap-5 items-center justify-between py-12"
+  >
+    <div>
+      <h2 class="text-3xl! mb-3!">¿Buscas un pack?</h2>
+      <p>
+        Elige varios servicios y consulta si puedes combinarlos en tu fecha.
+      </p>
+    </div>
+    <a class="font-bold text-primary-hover hover:underline" href="#cotizar">
+      Elegir servicios →
+    </a>
+  </section>
+  <InstagramGallery />
+  <Faq />
+  <Quote services={services.map((s) => s.data.title)} />
+  {business.whatsapp && (
+    <a
+      href={"https://wa.me/" + business.whatsapp}
+      class="fixed bottom-4 right-4 btn"
+      aria-label="WhatsApp"
+    >
+      <MessageCircle />
+    </a>
+  )}
+</BaseLayout>
+<style>
+  #servicios :global(#planetario-movil) {
+    grid-column: 1/-1;
+    background: var(--color-space);
+    color: white;
+  }
+  #servicios :global(#planetario-movil p) {
+    color: white;
+  }
+  #servicios :global(#planetario-movil svg.text-primary) {
+    color: var(--color-sky-party);
+  }
+</style>

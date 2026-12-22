@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/plus-jakarta-sans";
+@theme {
+  --color-primary: #e60065;
+  --color-primary-hover: #c40056;
+  --color-secondary: #8224a8;
+  --color-secondary-hover: #681c87;
+  --color-sky-party: #65d0f2;
+  --color-lime-party: #b6df00;
+  --color-soft: #faf7fc;
+  --color-ink: #24152f;
+  --color-muted: #665d70;
+  --color-line: #ede5f2;
+  --font-display: "Outfit Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --shadow-card: 0 10px 32px #48125d0d;
+}
+body {
+  color: var(--color-ink);
+}
+.wrap {
+  width: min(1180px, 90%);
+  margin: auto;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+h2 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  margin-bottom: 1.4rem;
+}
+h3 {
+  font-size: 1.5rem;
+}
+@layer base {
+  p {
+    color: var(--color-muted);
+    line-height: 1.7;
+  }
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--color-primary-hover);
+  border-radius: 999px;
+  padding: 0.95rem 1.45rem;
+  font-weight: 800;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.18s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  background: var(--color-secondary-hover);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+  margin-bottom: 1rem;
+}
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+[id] {
+  scroll-margin-top: 1.5rem;
+}
+summary {
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@theme {
+  --color-space: #130e36;
+}

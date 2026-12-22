@@ -1,0 +1,234 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { ArrowRight, ArrowUpRight, Check } from "@lucide/astro";
+import { events } from "../../config/business";
+import birthday from "../../assets/fiesta-espuma.jpeg";
+import wedding from "../../assets/cabina-fotos.png";
+import school from "../../assets/planetario/domo.png";
+import company from "../../assets/toro-mecanico.png";
+import community from "../../assets/cabina/corrida.png";
+interface Props {
+  services: CollectionEntry<"services">[];
+}
+const options: Record<
+  string,
+  { photo: ImageMetadata; ideas: string[]; action: string }
+> = {
+  Cumpleaños: {
+    photo: birthday,
+    ideas: ["juegos-inflables", "fiesta-de-espuma", "toro-mecanico"],
+    action: "Cotizar cumpleaños",
+  },
+  Matrimonios: {
+    photo: wedding,
+    ideas: ["cabina-360", "cabina-fotografica"],
+    action: "Cotizar matrimonio",
+  },
+  Colegios: {
+    photo: school,
+    ideas: ["planetario-movil", "juegos-inflables", "reloj-mecanico"],
+    action: "Cotizar para mi colegio",
+  },
+  Empresas: {
+    photo: company,
+    ideas: ["toro-mecanico", "cabina-360", "reloj-mecanico"],
+    action: "Cotizar para mi empresa",
+  },
+  Municipalidades: {
+    photo: community,
+    ideas: [
+      "juegos-inflables",
+      "planetario-movil",
+      "fiesta-de-espuma",
+      "reloj-mecanico",
+      "toro-mecanico",
+    ],
+    action: "Cotizar evento municipal",
+  },
+};
+const links = new Map(
+  Astro.props.services
+    .filter((s) => s.data.landing)
+    .map((s) => [s.id, s.data.title]),
+);
+---
+
+<section id="eventos" class="py-12 text-white">
+  <div class="wrap">
+    <h2 class="text-center">
+      ¿Qué estás <span class="text-lime-party">celebrando?</span>
+    </h2>
+    <p class="text-center text-white -mt-2 mb-7">
+      Elige tu tipo de evento para ver qué servicios te recomendamos.
+    </p>
+    <div class="choices grid grid-cols-2 md:grid-cols-5 gap-3 lg:gap-5">
+      {events.map((name, i) => (
+        <a
+          id={"evento-" + i}
+          href={"#evento-" + i}
+          aria-current={i === 0 ? "true" : undefined}
+          aria-controls={"ideas-" + i}
+          class="choice"
+        >
+          <Image
+            src={options[name].photo}
+            alt=""
+            width={460}
+            format="webp"
+            class="absolute inset-0 size-full object-cover"
+          />
+          <span class="tick">
+            <Check size={18} stroke-width={3} />
+          </span>
+          <span class="relative">{name}</span>
+        </a>
+      ))}
+    </div>
+    <div aria-live="polite" class="mt-6 bg-white text-ink rounded-3xl">
+      {events.map((name, i) => (
+        <div id={"ideas-" + i} hidden={i !== 0}>
+          <div class="flex flex-wrap items-center justify-between gap-5 p-5 lg:p-7">
+            <div class="flex-1 basis-96">
+              <h3 class="mb-3 text-xl">Ideas para {name.toLowerCase()}</h3>
+              <div class="flex flex-wrap gap-2">
+                {options[name].ideas
+                  .filter((id) => links.has(id))
+                  .map((id) => (
+                    <a class="idea" href={"/" + id + "/"}>
+                      {links.get(id)} <ArrowUpRight size={16} />
+                    </a>
+                  ))}
+              </div>
+            </div>
+            <a
+              class="btn text-center w-full sm:w-auto"
+              href="#cotizar"
+              data-event={name}
+            >
+              {options[name].action}
+              <ArrowRight size={18} />
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const choices =
+    document.querySelectorAll<HTMLAnchorElement>("#eventos .choice");
+  function choose(id: string) {
+    for (const link of choices) {
+      const selected = link.id === id;
+      if (selected) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      document.getElementById(link.getAttribute("aria-controls")!)!.hidden =
+        !selected;
+    }
+  }
+  function fromMenu() {
+    const match = Array.from(choices).find((a) => a.hash === location.hash);
+    if (match) choose(match.id);
+  }
+  fromMenu();
+  window.addEventListener("hashchange", fromMenu);
+  for (const link of choices)
+    link.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.replaceState(history.state, "", link.hash);
+      choose(link.id);
+      const panel = document.getElementById(
+        link.getAttribute("aria-controls")!,
+      )!;
+      panel.scrollIntoView({ block: "nearest" });
+    });
+  document
+    .querySelectorAll<HTMLAnchorElement>("#eventos [data-event]")
+    .forEach((cta) =>
+      cta.addEventListener("click", () => {
+        const field = document.querySelector<HTMLSelectElement>(
+          '#cotizar select[name="Evento"]',
+        )!;
+        field.value = cta.dataset.event!;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }),
+    );
+</script>
+<style>
+  #eventos {
+    background: radial-gradient(ellipse at top, #59207a, #24152f 85%);
+  }
+  .choice {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    border-radius: 1.2rem;
+    height: clamp(8rem, 16vw, 13rem);
+    padding-bottom: 1rem;
+    font: 750 clamp(0.94rem, 1.54vw, 1.25rem) var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  .choice img {
+    z-index: -2;
+  }
+  .choice:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 30%, #160827ef 98%);
+  }
+  .choice:hover {
+    box-shadow: 0 0 0 2px white;
+  }
+  .choice[aria-current] {
+    box-shadow: 0 0 0 3px var(--color-lime-party);
+  }
+  .choice:focus-visible {
+    outline-color: white;
+    outline-offset: 5px;
+  }
+  .tick {
+    display: none;
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    border-radius: 50%;
+    padding: 0.3rem;
+    background: var(--color-lime-party);
+    color: var(--color-ink);
+  }
+  [aria-current] .tick {
+    display: block;
+  }
+  .idea {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.85rem;
+    font-weight: 800;
+    font-size: 0.875rem;
+    background: var(--color-soft);
+    color: var(--color-secondary-hover);
+    border-radius: 2rem;
+    border: 1px solid var(--color-line);
+  }
+  .idea:hover {
+    background: var(--color-secondary-hover);
+    color: white;
+  }
+  @media (width<48rem) {
+    .choice:last-child {
+      grid-column: 1/-1;
+      height: 6rem;
+    }
+    .choice:last-child img {
+      object-position: 50% 23%;
+    }
+  }
+</style>

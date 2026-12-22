@@ -1,0 +1,268 @@
+---
+import { getEntry, getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import {
+  MapPin,
+  ArrowRight,
+  ChevronDown,
+  Orbit,
+  Telescope,
+  Eclipse,
+  Sparkles,
+} from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Gallery from "../components/services/Gallery.astro";
+import Card from "../components/services/Card.astro";
+import Quote from "../components/home/Quote.astro";
+import { business } from "../config/business";
+import cosmos from "../assets/planetario/cosmos.png";
+const service = await getEntry("services", "planetario-movil");
+if (!service) throw new Error("Falta el contenido del planetario móvil");
+const { title, faq, gallery, related } = service.data;
+const services = await getCollection(
+  "services",
+  (s) => s.data.published && s.data.landing && related.includes(s.id),
+);
+const name = "Planetario móvil en Talca";
+const description =
+  "Lleva un domo con proyecciones de astronomía en 360° a tu colegio, feria científica o cumpleaños. Cotiza el planetario móvil en Talca y consulta por tu comuna del Maule.";
+const url = new URL(Astro.url.pathname, Astro.site);
+const schema = [
+  {
+    "@type": "Service",
+    name,
+    description,
+    url,
+    image: gallery.map((g) => new URL(g.src.src, Astro.site)),
+    provider: { "@type": "Organization", name: business.name, url: Astro.site },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: Astro.site },
+      { "@type": "ListItem", position: 2, name: title, item: url },
+    ],
+  },
+];
+const topics = [
+  [
+    Orbit,
+    "Sistema solar",
+    "¿Cómo se verían los anillos de un planeta desde cerca? Observa las formas y colores de los planetas proyectados sobre la cúpula.",
+  ],
+  [
+    Telescope,
+    "Cielo y constelaciones",
+    "Busca las figuras que forman las estrellas. Después de la función, intenta reconocerlas en el cielo de tu ciudad.",
+  ],
+  [
+    Eclipse,
+    "Agujeros negros",
+    "¿Qué pasaría si nos acercáramos a un agujero negro? Las proyecciones invitan a imaginar un viaje más allá del sistema solar.",
+  ],
+];
+---
+
+<BaseLayout
+  title={name + " para colegios y eventos | Enfiesta"}
+  {description}
+  image={gallery[0].src.src}
+  {schema}
+>
+  <nav
+    aria-label="Ruta de navegación"
+    class="wrap flex gap-3 text-sm font-semibold py-4"
+  >
+    <a href="/" class="text-secondary hover:underline">
+      Inicio
+    </a>{" "}
+    / <span aria-current="page">{title}</span>
+  </nav>
+  <section class="sky bg-space text-white overflow-hidden">
+    <div class="wrap grid items-center md:grid-cols-[1.15fr_1fr] py-14 lg:py-20 gap-10">
+      <div>
+        <span class="eyebrow text-sky-party!">
+          <MapPin size={18} />
+          {business.region}
+        </span>
+        <h1 class="text-[clamp(2.4rem,5.4vw,4.75rem)]">
+          Planetario móvil <span class="block text-sky-party">en Talca</span>
+        </h1>
+        <p class="text-lg text-white! mt-6 max-w-lg">
+          El cielo estrellado llega a tu colegio, feria o cumpleaños. Dentro del
+          domo, las proyecciones digitales en 360° rodean a grandes y chicos en
+          un viaje por el universo.
+        </p>
+        <div class="flex gap-6 items-center flex-wrap mt-8">
+          <a class="btn" href="#cotizar">
+            Cotizar planetario <ArrowRight aria-hidden="true" size={18} />
+          </a>
+          <a href="#galeria" class="font-bold hover:underline">
+            Ver el domo ↓
+          </a>
+        </div>
+      </div>
+      <div class="planet">
+        <Image
+          src={cosmos}
+          alt="Proyección de estrellas y nubes de colores en el interior del domo"
+          priority
+          class="w-full aspect-square object-cover rounded-full"
+        />
+        <Sparkles
+          class="absolute top-0 right-0 text-lime-party size-12"
+          aria-hidden="true"
+        />
+      </div>
+    </div>
+  </section>
+  <section class="wrap py-16">
+    <span class="eyebrow">Astronomía para todas las edades</span>
+    <h2>
+      ¿Qué se ve <span class="text-secondary">en la cúpula?</span>
+    </h2>
+    <div class="grid gap-5 md:grid-cols-3 mt-8">
+      {topics.map(([Icon, heading, copy]) => (
+        <article class="rounded-3xl border border-line shadow-card p-6">
+          <Icon class="text-secondary mb-4" size={36} />
+          <h3>{heading}</h3>
+          <p class="mt-3">{copy}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section id="galeria" class="bg-soft py-14">
+    <div class="wrap grid md:grid-cols-2 items-center gap-12">
+      <div>
+        <span class="eyebrow">El domo por dentro y por fuera</span>
+        <h2>
+          De tu recinto al <span class="text-secondary">espacio</span>
+        </h2>
+        <p>
+          Instalamos el planetario en un espacio cerrado. Al entrar, la cúpula
+          se convierte en una pantalla que cubre el campo de visión de los
+          visitantes.
+        </p>
+        <h3 class="mt-6 mb-2">Colegios y ferias científicas</h3>
+        <p>
+          Organiza una visita por cursos y pide a cada grupo que lleve una
+          pregunta sobre el universo para conversar después de la función.
+        </p>
+        <h3 class="mt-6 mb-2">Cumpleaños y actividades culturales</h3>
+        <p>
+          Reúne a distintas generaciones bajo el mismo cielo. Al salir, cada
+          invitado puede dibujar su propia constelación y ponerle nombre.
+        </p>
+        <a href="#cotizar" class="btn mt-7">
+          Consultar por mi fecha
+        </a>
+      </div>
+      <div class="mx-auto w-full max-w-sm">
+        <Gallery
+          photos={gallery.map((g) => g.src)}
+          views={gallery.map((g) => g.alt)}
+          {title}
+        />
+      </div>
+    </div>
+  </section>
+  <section class="wrap grid md:grid-cols-2 py-16 gap-8">
+    <div>
+      <h2>Preguntas frecuentes</h2>
+      <p>
+        Para revisar el montaje, ten a mano las medidas del recinto y el número
+        de asistentes.
+      </p>
+    </div>
+    <div>
+      {faq.map(({ question, answer }) => (
+        <details class="group py-5 border-b border-line">
+          <summary class="flex justify-between font-bold gap-3">
+            {question}
+            <ChevronDown class="shrink-0 group-open:rotate-180" />
+          </summary>
+          <p class="mt-3">{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <Quote
+    services={[title]}
+    eventTypes={[
+      "Colegios",
+      "Feria científica",
+      "Cumpleaños",
+      "Evento cultural",
+      "Municipalidades",
+      "Empresas",
+    ]}
+  >
+    <label>
+      Recinto cerrado
+      <input name="Recinto" placeholder="Ej. gimnasio del colegio" />
+    </label>
+    <label>
+      Edades o cursos
+      <input name="Edades o cursos" placeholder="Ej. 4° a 6° básico" />
+    </label>
+    <label class="sm:col-span-2">
+      Medidas del recinto
+      <input
+        name="Medidas del recinto"
+        placeholder="Largo, ancho y altura libre"
+      />
+    </label>
+  </Quote>
+  <section class="wrap py-14">
+    <h2>Más actividades para tu evento</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      {services.map((service) => (
+        <Card {service} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .sky {
+    background-image:
+      radial-gradient(circle at 76% 46%, #63258d99, transparent 40%),
+      radial-gradient(#ffffff45 1px, transparent 1.5px),
+      radial-gradient(#ffffff70 1px, transparent 1.5px);
+    background-size:
+      auto,
+      83px 89px,
+      137px 117px;
+    background-position:
+      center,
+      0 0,
+      25px 38px;
+  }
+  .planet {
+    width: min(78%, 415px);
+    margin: auto;
+    position: relative;
+    isolation: isolate;
+  }
+  .planet:before,
+  .planet:after {
+    content: "";
+    position: absolute;
+    inset: 33% -14%;
+    border: 2px solid var(--color-sky-party);
+    border-radius: 50%;
+    transform: rotate(-23deg);
+  }
+  .planet:before {
+    z-index: -1;
+  }
+  .planet:after {
+    clip-path: inset(50% 0 0);
+  }
+  #galeria :global(#gallery > div) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #galeria :global(#gallery > div button) {
+    width: 100%;
+  }
+</style>

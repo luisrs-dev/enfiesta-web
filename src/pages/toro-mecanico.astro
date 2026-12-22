@@ -1,0 +1,28 @@
+---
+import ServiceLanding from "../layouts/ServiceLanding.astro";
+import { PartyPopper, Users, Trophy } from "@lucide/astro";
+const ideas = [
+  [
+    PartyPopper,
+    "Cumpleaños",
+    "Abre el desafío con el festejado y deja que elija a la siguiente persona que se atreva a subir.",
+  ],
+  [
+    Users,
+    "Fiestas de empresa",
+    "Arma equipos por área y elijan a sus representantes. El resto puede hacer barra desde afuera.",
+  ],
+  [
+    Trophy,
+    "Fiestas Patrias",
+    "Organiza una ronda de ramada con una pizarra de tiempos y un premio para quien logre la mejor marca.",
+  ],
+] as const;
+---
+
+<ServiceLanding
+  slug="toro-mecanico"
+  {ideas}
+  description="Cotiza el arriendo de toro mecánico para cumpleaños, fiestas de empresa y celebraciones en Talca. Consulta disponibilidad y traslado en la Región del Maule."
+  intro="¿Quién aguanta más sobre el toro? Junta a tus invitados, prepara el cronómetro y descubre quién tiene el mejor equilibrio de la fiesta."
+/>

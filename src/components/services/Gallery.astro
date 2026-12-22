@@ -1,0 +1,104 @@
+---
+import { Image } from "astro:assets";
+import { Expand, X, ChevronLeft, ChevronRight } from "@lucide/astro";
+interface Props {
+  photos: ImageMetadata[];
+  title: string;
+  views: string[];
+}
+const { photos, title, views } = Astro.props;
+const label = (i: number) => views[i] ?? "Vista " + (i + 1);
+---
+
+<div class="min-w-0" id="gallery">
+  <button
+    type="button"
+    aria-label="Ampliar imagen"
+    class="relative block w-full cursor-zoom-in rounded-3xl"
+    id="expand"
+  >
+    {photos.map((photo, i) => (
+      <Image
+        src={photo}
+        width={Math.min(1200, photo.width)}
+        alt={title + " · " + label(i)}
+        hidden={i !== 0}
+        class="w-full rounded-3xl max-h-[65vh] object-contain bg-soft"
+        loading={i ? "lazy" : "eager"}
+      />
+    ))}
+    <span class="absolute bottom-4 right-4 p-3 rounded-full bg-white">
+      <Expand size={19} />
+    </span>
+  </button>
+  <div hidden={photos.length === 1} class="flex gap-3 mt-4 flex-wrap">
+    {photos.map((photo, i) => (
+      <button
+        class="w-1/4 max-w-28 cursor-pointer rounded-2xl p-1 border-2 border-transparent aria-pressed:border-primary"
+        aria-label={label(i)}
+        aria-pressed={i === 0}
+      >
+        <Image
+          src={photo}
+          width={220}
+          alt=""
+          class="w-full aspect-[3/2] object-cover rounded-xl"
+        />
+      </button>
+    ))}
+  </div>
+  <dialog class="m-auto w-[min(96vw,1100px)] rounded-2xl backdrop:bg-black/80 bg-ink text-white">
+    <form method="dialog" class="flex items-center justify-between px-4">
+      <span aria-live="polite"></span>
+      <button aria-label="Cerrar" class="cursor-pointer p-3">
+        <X />
+      </button>
+    </form>
+    <img alt="" class="w-full max-h-[70dvh] object-contain" />
+    <div hidden={photos.length === 1} class="flex justify-center gap-8">
+      <button aria-label="Anterior" class="cursor-pointer p-3">
+        <ChevronLeft />
+      </button>
+      <button aria-label="Siguiente" class="cursor-pointer p-3">
+        <ChevronRight />
+      </button>
+    </div>
+  </dialog>
+</div>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#gallery dialog")!;
+  const images = Array.from(
+    document.querySelectorAll<HTMLImageElement>("#expand img"),
+  );
+  const thumbs = document.querySelectorAll<HTMLButtonElement>(
+    "#gallery [aria-pressed]",
+  );
+  let active = 0;
+  function select(index: number) {
+    active = (index + images.length) % images.length;
+    images.forEach((img, i) => {
+      img.hidden = i !== active;
+      thumbs[i].setAttribute("aria-pressed", String(i === active));
+    });
+    const large = dialog.querySelector("img")!;
+    large.src = images[active].src;
+    large.alt = images[active].alt;
+    dialog.querySelector("span")!.textContent =
+      active + 1 + " / " + images.length + " · " + thumbs[active].ariaLabel;
+  }
+  thumbs.forEach((button, i) => (button.onclick = () => select(i)));
+  document.getElementById("expand")!.onclick = () => {
+    select(active);
+    dialog.showModal();
+  };
+  dialog
+    .querySelector('[aria-label="Anterior"]')!
+    .addEventListener("click", () => select(active - 1));
+  dialog
+    .querySelector('[aria-label="Siguiente"]')!
+    .addEventListener("click", () => select(active + 1));
+  dialog.onkeydown = (e) => {
+    if (e.key === "ArrowLeft") select(active - 1);
+    if (e.key === "ArrowRight") select(active + 1);
+  };
+</script>

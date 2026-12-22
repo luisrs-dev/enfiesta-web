@@ -1,0 +1,147 @@
+---
+import { Picture } from "astro:assets";
+import { MapPin, ArrowDown, MessageCircle, Star } from "@lucide/astro";
+import photo from "../../assets/hero-temporal.png";
+import { business } from "../../config/business";
+---
+
+<section class="bg-soft overflow-hidden">
+  <div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
+    <div>
+      <div class="eyebrow">
+        <MapPin size={18} />
+        {business.region}
+      </div>
+      <h1>
+        Juegos inflables y <span class="text-primary">entretención</span> para
+        eventos en el Maule
+      </h1>
+      <p class="mt-6 text-lg max-w-md">
+        Desde cumpleaños hasta eventos de empresa. Elige tus juegos, cuéntanos
+        tu idea y armemos juntos la fiesta.
+      </p>
+      <div class="flex items-center flex-wrap gap-6 mt-8">
+        <a class="btn" href="#cotizar">
+          <MessageCircle size={21} />
+          Cotizar mi evento
+        </a>
+        <a
+          class="flex gap-2 items-center font-bold text-secondary hover:underline"
+          href="#servicios"
+        >
+          Ver servicios <ArrowDown size={18} />
+        </a>
+      </div>
+    </div>
+    <figure>
+      <Picture
+        src={photo}
+        formats={["avif", "webp"]}
+        widths={[360, 540, 760, 1080]}
+        sizes="(min-width:1024px) 45vw, 90vw"
+        alt="Niños bajando por un resbalín inflable de colores"
+        priority
+      />
+      <figcaption>Imagen referencial</figcaption>
+      <svg class="spark" viewBox="0 0 100 100" aria-hidden="true">
+        <path
+          d="M50 0Q55 45 100 50Q55 55 50 100Q45 55 0 50Q45 45 50 0"
+          fill="currentColor"
+        />
+      </svg>
+      <div aria-hidden="true" class="badge">
+        <Star fill="currentColor" stroke-width="1" size="100%" />
+        <svg viewBox="0 0 50 50">
+          <path
+            d="M18 18v4m12-4v4M13 29q10 14 22 0"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+      <svg class="rays" viewBox="0 0 80 80" aria-hidden="true">
+        <path
+          d="M10 35L17 6M29 44L55 17M42 63L72 55"
+          stroke="currentColor"
+          stroke-width="9"
+          stroke-linecap="round"
+        />
+      </svg>
+    </figure>
+  </div>
+</section>
+<style>
+  h1 {
+    font-size: clamp(2.25rem, 8.7vw, 4.45rem);
+    text-wrap: balance;
+  }
+  figure {
+    position: relative;
+    isolation: isolate;
+    margin: 0 3%;
+  }
+  figure:before,
+  figure :global(img) {
+    border-radius: 46% 54% 40% 60% / 55% 43% 57% 45%;
+  }
+  figure:before {
+    content: "";
+    position: absolute;
+    inset: 1% -2% -2% 1%;
+    background: var(--color-secondary);
+    transform: rotate(8deg);
+    z-index: -1;
+  }
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 1.06;
+    object-fit: cover;
+    border: 6px solid white;
+  }
+  figcaption {
+    position: absolute;
+    right: 0;
+    bottom: -1rem;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+  .spark,
+  .badge,
+  .rays {
+    position: absolute;
+  }
+  .spark {
+    top: 7%;
+    left: 3%;
+    width: 12%;
+    color: var(--color-sky-party);
+  }
+  .badge {
+    bottom: 5%;
+    left: 1%;
+    width: 23%;
+    aspect-ratio: 1;
+    color: var(--color-lime-party);
+    transform: rotate(-16deg);
+  }
+  .badge svg:last-child {
+    position: absolute;
+    width: 48%;
+    left: 26%;
+    top: 29%;
+    color: var(--color-ink);
+  }
+  .rays {
+    right: 0;
+    top: 0;
+    width: 14%;
+    color: var(--color-primary);
+  }
+  @media (min-width: 64rem) {
+    h1 {
+      font-size: clamp(3.4rem, 5.35vw, 4.45rem);
+    }
+  }
+</style>

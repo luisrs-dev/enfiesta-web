@@ -1,0 +1,226 @@
+---
+import { Picture } from "astro:assets";
+import { getEntry, getCollection } from "astro:content";
+import {
+  MapPin,
+  ArrowRight,
+  ChevronDown,
+  Timer,
+  Clock,
+  Bubbles,
+  CirclePlay,
+  Camera,
+} from "@lucide/astro";
+import BaseLayout from "./BaseLayout.astro";
+import Quote from "../components/home/Quote.astro";
+import Card from "../components/services/Card.astro";
+import { business } from "../config/business";
+interface Props {
+  slug:
+    | "toro-mecanico"
+    | "reloj-mecanico"
+    | "fiesta-de-espuma"
+    | "cabina-fotografica";
+  extras?: string[];
+  intro: string;
+  description: string;
+  ideas: ReadonlyArray<readonly [typeof Timer, string, string]>;
+}
+const { slug, intro, description, ideas, extras } = Astro.props;
+const Badge = {
+  "reloj-mecanico": Clock,
+  "cabina-fotografica": Camera,
+  "toro-mecanico": Timer,
+  "fiesta-de-espuma": Bubbles,
+}[slug];
+const entry = await getEntry("services", slug);
+if (!entry) throw new Error("Falta el contenido de " + slug);
+const { title, faq, gallery, related } = entry.data;
+const [clip] = entry.data.clips;
+const [photo] = gallery;
+const services = await getCollection(
+  "services",
+  (s) => s.data.published && s.data.landing && related.includes(s.id),
+);
+const service = title.toLowerCase();
+const prefix = slug === "fiesta-de-espuma" ? "" : "Arriendo de ";
+const name = prefix + (prefix ? service : title) + " en Talca";
+const url = new URL(Astro.url.pathname, Astro.site);
+const schema = [
+  {
+    "@type": "Service",
+    name,
+    description,
+    url,
+    image: new URL(photo.src.src, Astro.site),
+    provider: { "@type": "Organization", name: business.name, url: Astro.site },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: Astro.site },
+      { "@type": "ListItem", position: 2, name: title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={name + " | Enfiesta"}
+  {description}
+  image={photo.src.src}
+  {schema}
+>
+  <nav
+    aria-label="Ruta de navegación"
+    class="wrap flex gap-3 text-sm font-semibold py-4"
+  >
+    <a class="text-secondary hover:underline" href="/">
+      Inicio
+    </a>{" "}
+    / <span aria-current="page">{title}</span>
+  </nav>
+  <section class="bg-soft overflow-hidden">
+    <div class="wrap grid items-center md:grid-cols-[1.15fr_1fr] gap-10 py-12 lg:py-16">
+      <div>
+        <span class="eyebrow">
+          <MapPin size={18} />
+          {business.region}
+        </span>
+        <h1 class="text-[clamp(2.25rem,5.4vw,4.6rem)]">
+          {prefix}
+          <span class="block text-primary">{prefix ? service : title}</span> en
+          Talca
+        </h1>
+        <p class="mt-6 text-lg max-w-lg">{intro}</p>
+        <div class="flex flex-wrap gap-6 items-center mt-8">
+          <a href="#cotizar" class="btn">
+            Cotizar {service} <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <a class="font-bold text-secondary hover:underline" href="#ideas">
+            {clip ? (
+              <span class="flex gap-2 items-center">
+                <CirclePlay aria-hidden="true" />
+                Ver video
+              </span>
+            ) : extras ? (
+              "Ver opciones"
+            ) : (
+              "Ideas para tu evento"
+            )}
+          </a>
+        </div>
+      </div>
+      <div class="relative w-[92%] mx-auto max-w-[560px]">
+        <div class="absolute inset-0 rounded-[14%] rotate-6 bg-secondary"></div>
+        <slot name="heroMedia">
+          <Picture
+            src={photo.src}
+            alt={photo.alt}
+            widths={[
+              320,
+              ...[560, 900].filter((w) => w < photo.src.width),
+              photo.src.width,
+            ]}
+            sizes="(min-width:768px) 42vw, 84vw"
+            formats={["avif", "webp"]}
+            priority
+            class="relative rounded-[14%] border-[5px] border-white w-full"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute -left-[6%] bottom-[6%] -rotate-12 bg-lime-party p-[4%] rounded-full shadow-card"
+          >
+            <Badge class="size-9 lg:size-14" stroke-width={2.4} />
+          </div>
+        </slot>
+      </div>
+    </div>
+  </section>
+  <section id="ideas" class="wrap py-16">
+    {clip ? (
+      <div class="grid lg:grid-cols-[1.2fr_1fr] gap-10 items-center">
+        <figure class="min-w-0">
+          <video
+            controls
+            playsinline
+            preload="none"
+            width={clip.poster.width}
+            height={clip.poster.height}
+            poster={clip.poster.src}
+            src={clip.src}
+            aria-label={clip.title}
+            class="w-full rounded-3xl shadow-card bg-ink"
+          ></video>
+          <figcaption class="text-sm text-muted mt-3">{clip.alt}</figcaption>
+        </figure>
+        <div>
+          <span class="eyebrow">Ideas para tu evento</span>
+          <h2>
+            Una fiesta <span class="text-secondary">al aire libre</span>
+          </h2>
+          {ideas.map(([Icon, heading, copy]) => (
+            <article class="flex gap-4 mt-6">
+              <Icon class="shrink-0 text-secondary" size={30} />
+              <div>
+                <h3>{heading}</h3>
+                <p class="mt-2">{copy}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <>
+        <slot name="details" />
+        <span class="eyebrow">
+          {extras ? "Opcionales para tu evento" : "Ideas para tu evento"}
+        </span>
+        <h2>
+          <slot name="heading">
+            Tres formas de armar <span class="text-secondary">el desafío</span>
+          </slot>
+        </h2>
+        <div class="grid gap-5 md:grid-cols-3 mt-8">
+          {ideas.map(([Icon, heading, copy]) => (
+            <article class="p-7 border border-line shadow-card rounded-3xl">
+              <Icon class="text-primary mb-5" size={34} />
+              <h3>{heading}</h3>
+              <p class="mt-3">{copy}</p>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+  <section class="bg-ink text-white">
+    <div class="wrap grid gap-6 md:grid-cols-2 py-14">
+      <div>
+        <h2>Preguntas frecuentes</h2>
+        <a href="#cotizar" class="text-lime-party font-bold hover:underline">
+          Consultar por mi fecha →
+        </a>
+      </div>
+      <div>
+        {faq.map(({ question, answer }) => (
+          <details class="group py-5 border-b border-white/25">
+            <summary class="flex justify-between gap-4 font-bold">
+              {question}
+              <ChevronDown class="shrink-0 group-open:rotate-180" />
+            </summary>
+            <p class="mt-3 text-white!">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Quote services={[title]} {extras} />
+  <section class="wrap py-14">
+    <h2>Más ideas para tu fiesta</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      {services.map((service) => (
+        <Card service={service} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
