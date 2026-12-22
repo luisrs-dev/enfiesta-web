@@ -5,12 +5,13 @@ import { join, resolve } from "node:path";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const { VPS_HOST: host = "", VPS_DIR: root = "" } = process.env;
+const preview = process.argv[2] === "--preview";
 const dry = process.argv[2] === "--dry-run";
 function stop(message) {
   console.error(message);
   process.exit(1);
 }
-if (process.argv.length > (dry ? 3 : 2))
+if (process.argv.length > (dry || preview ? 3 : 2))
   stop("Uso: pnpm deploy:vps [--dry-run]");
 if (
   !dry &&
@@ -18,6 +19,23 @@ if (
     !/^\/[\w-]+(?:\/[\w-]+)+$/.test(root))
 )
   stop("Configura VPS_HOST y VPS_DIR en .env.vps. Revisa docs/DEPLOYMENT.md.");
+if (preview) {
+  console.log("Vista privada en http://127.0.0.1:4322/ · Ctrl+C para cerrar");
+  execFileSync(
+    "ssh",
+    [
+      "-tt",
+      "-o",
+      "ExitOnForwardFailure=yes",
+      "-L",
+      "127.0.0.1:4322:127.0.0.1:19432",
+      host,
+      `cd '${root}' && test -s current/index.html && exec python3 -m http.server 19432 --bind 127.0.0.1 --directory current`,
+    ],
+    { stdio: "inherit" },
+  );
+  process.exit(0);
+}
 if (git("branch", "--show-current") !== "main")
   stop("Cambia a la rama main antes de publicar.");
 if (git("status", "--porcelain"))
@@ -45,12 +63,16 @@ try {
     });
     const remote = `set -eu
   cd '${root}'
+  exec 9>.deploy.lock
+  flock -n 9 || exit 1
   if [ -e current ] && [ ! -L current ]; then echo "current ya existe y no es un enlace" >&2; exit 1; fi
   mkdir -p releases
   release=$(mktemp -d releases/${commit.slice(0, 12)}-XXXXXXXX)
   tar -xzf - -C "$release"
   test -s "$release/index.html"
   test -s "$release/404.html"
+  test -s "$release/sitemap-index.xml"
+  test -s "$release/juegos-inflables/index.html"
   chmod -R u=rwX,go=rX "$release"
   ln -s "$release" "$release.next"
   mv -Tf "$release.next" current

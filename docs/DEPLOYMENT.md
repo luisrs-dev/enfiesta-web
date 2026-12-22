@@ -27,3 +27,11 @@ En un entorno limpio seguir el README con el lockfile congelado. Publicar única
 En Nginx configurar HTTPS y una única variante de dominio, redirecciones validadas, index.html y try_files con respuesta 404 real y error_page /404.html. Usar caché prolongada solo para recursos con huella en /_astro/. Probar nginx -t, certificados, rutas profundas, robots y sitemap.
 
 Con autorización explícita, respaldar WordPress y configuración, cambiar el enlace de la raíz a la versión validada y verificar respuestas HTTP. Restaurar la configuración y raíz anteriores si fallan las rutas críticas.
+
+## Vista previa privada en el VPS
+
+Usa como VPS_DIR la carpeta independiente /home/repositories/enfiesta-preview. Una vez creada y con autorización para publicar la prueba, ejecuta `pnpm deploy:vps`. El servidor usa flock para evitar publicaciones simultáneas. Comprueba el inicio, el catálogo de inflables, el mapa del sitio y la página 404 antes de activar el enlace.
+
+Ejecuta `pnpm preview:vps` y abre http://127.0.0.1:4322/ en el Mac. Mantén la terminal abierta. Ctrl+C cierra el túnel y el servidor temporal de Python 3. Usa el puerto 19432 en la interfaz local del VPS. Esta prueba sirve archivos estáticos y no reproduce las reglas de Nginx.
+
+Al migrar, conservar las rutas /360-media/ y /upload-videos/ y comprobar sus dependencias de WordPress antes de retirar el servicio anterior.
