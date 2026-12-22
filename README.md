@@ -19,3 +19,7 @@ Abre la URL indicada por Astro. Para revisar la salida estática usa `pnpm build
 Ejecuta `pnpm format`, `pnpm lint`, `pnpm check`, `pnpm build` y `pnpm test` en orden. Playwright usa Chrome local y Python 3 para servir dist en el puerto 4343. Las colecciones vacías generan avisos esperados.
 
 Revisa [el plan](docs/ROADMAP.md) antes de agregar rutas y [las reglas](AGENTS.md) antes de modificar código.
+
+## Publicar en el VPS
+
+Después del commit, usa `pnpm deploy:vps`. Consulta la [configuración inicial y la simulación](docs/DEPLOYMENT.md).

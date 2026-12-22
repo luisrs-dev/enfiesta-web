@@ -1,4 +1,26 @@
-# Despliegue futuro
+# Publicar desde el Mac
+
+Configura una vez el acceso por llave en ~/.ssh/config (incluye Port si corresponde). Comprueba el acceso con `ssh enfiesta-vps`. Crea en la raíz del proyecto un archivo local .env.vps, excluido de Git. Sustituye los valores de ejemplo.
+
+```dotenv
+VPS_HOST=enfiesta-vps
+VPS_DIR=/var/www/enfiesta
+```
+
+VPS_HOST admite también usuario@servidor. Usa una carpeta exclusiva ya creada y escribible por el usuario SSH en Ubuntu. Nginx debe tener como raíz la subcarpeta current. No apuntes a WordPress. El servidor necesita tar y GNU mv. No guardes claves en el proyecto.
+
+Con las dependencias instaladas según el README, en main y con el árbol limpio, ejecuta después de cada commit
+
+```sh
+pnpm deploy:vps --dry-run
+pnpm deploy:vps
+```
+
+La simulación es opcional. Ambos comandos verifican y compilan HEAD con las dependencias locales. Solo el segundo envía dist por SSH y reemplaza el enlace current al terminar. No hace push a GitHub. Usa `git push` para sincronizar el repositorio. Si cambió el lockfile, actualiza antes las dependencias con `pnpm install --frozen-lockfile`.
+
+Las versiones se conservan en releases. Revisa periódicamente el espacio libre. Para volver a una versión anterior, desde VPS_DIR en Ubuntu sustituye VERSION por el directorio elegido y ejecuta `test -s releases/VERSION/index.html && ln -s releases/VERSION rollback.next && mv -Tf rollback.next current`.
+
+## Migración inicial
 
 En un entorno limpio seguir el README con el lockfile congelado. Publicar únicamente dist en una carpeta versionada del VPS Ubuntu de Hostinger. Proteger staging con autenticación para evitar indexación.
 

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy:vps": "node --env-file-if-exists=.env.vps scripts/deploy-vps.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint src",
