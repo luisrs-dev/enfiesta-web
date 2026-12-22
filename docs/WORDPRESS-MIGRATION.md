@@ -1,7 +1,11 @@
-# Migración pendiente
+# Retiro de WordPress · 22 de diciembre de 2026
 
-Mantener WordPress intacto. Antes del cambio, reunir sitemap, rastreo público, páginas indexadas de Search Console, informes de tráfico y enlaces entrantes. Conservar copia de textos, imágenes autorizadas y metadatos.
+Astro sirve la web comercial. Nginx devuelve 404 para las rutas retiradas, incluidas /inicio/, /cabina-360-3/ y /emprende-cabina-360/. Los contenedores enfiesta-wordpress y enfiesta-mariadb están detenidos. Sus volúmenes y el respaldo previo a la migración se conservaron.
 
-Registrar por URL la ruta exacta, estado, canonical, título, descripción, H1, contenido, tráfico, destino, acción y responsable. Conservar rutas útiles cuando sea posible. Aprobar cada equivalencia antes de escribir reglas Nginx.
+## Videos 360°
 
-Probar cada 301 en staging en un salto al destino 200. Evitar ciclos, cadenas y redirecciones generales a inicio. Revisar manualmente páginas sin equivalente. Tras la publicación autorizada, enviar sitemap y vigilar errores 404, indexación y conversiones.
+La galería /utalca/ y el panel protegido /upload-videos/ usan el proyecto Docker Compose de /opt/enfiesta-360 en el puerto local 18089. Nginx sirve /360-media/ directamente.
+
+**No borrar /opt/wordpress/enfiesta/media-360**. Es el almacenamiento activo de los videos. Incluirlo en las copias de seguridad junto con /opt/enfiesta-360 y la configuración de Nginx.
+
+Para verificar el servicio desde el VPS, ejecutar `cd /opt/enfiesta-360 && docker compose ps && bash check.sh`. La prueba incluye la descarga parcial de un video y requiere al menos un video en la galería. No sube ni borra archivos.
