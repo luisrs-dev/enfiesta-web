@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Analytics from "../components/seo/Analytics.astro";
 import SEO from "../components/seo/SEO.astro";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
@@ -16,6 +17,12 @@ const services = (
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Analytics
+      service={
+        Astro.props.schema?.find((item) => item["@type"] === "Service")
+          ?.name as string | undefined
+      }
+    />
     <SEO {...Astro.props} />
   </head>
   <body id="inicio">

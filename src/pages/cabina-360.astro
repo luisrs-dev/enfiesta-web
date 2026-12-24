@@ -14,7 +14,6 @@ import {
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Quote from "../components/home/Quote.astro";
 import poster from "../assets/cabina/portada.jpg";
-import { business } from "../config/business";
 const entry = await getEntry("services", "cabina-360");
 if (!entry) throw new Error("Falta el contenido de Cabina 360°");
 const { gallery, faq, title, description } = entry.data;
@@ -25,8 +24,6 @@ const schema = [
     name: "Arriendo de Cabina 360°",
     description,
     url,
-    image: new URL(poster.src, Astro.site),
-    provider: { "@type": "Organization", name: business.name, url: Astro.site },
   },
   {
     "@type": "BreadcrumbList",
@@ -56,7 +53,7 @@ const steps = [
     description +
     " Cotiza tu cabina 360° para matrimonios, cumpleaños y eventos en el Maule."
   }
-  image={poster.src}
+  image={poster}
   {schema}
 >
   <nav
@@ -130,8 +127,8 @@ const steps = [
         controls
         playsinline
         preload="none"
-        width="960"
-        height="540"
+        width="1500"
+        height="800"
       ></video>
       <figcaption class="mt-4 text-muted text-sm">
         La cámara gira alrededor de los invitados y captura sus movimientos

@@ -1,10 +1,17 @@
 ---
+import { getImage } from "astro:assets";
 import logo from "../../assets/logo-enfiesta.png";
 import { business } from "../../config/business";
 interface Props {
   title: string;
   description: string;
-  image?: string;
+  image?: ImageMetadata;
+  socialTitle?: string;
+  socialDescription?: string;
+  type?: string;
+  locale?: string;
+  siteName?: string;
+  pageType?: "WebPage" | "ContactPage";
   robots?: string;
   canonical?: string;
   schema?: Record<string, unknown>[];
@@ -12,35 +19,58 @@ interface Props {
 const {
   title,
   description,
-  image,
+  image = logo,
+  socialTitle = title,
+  socialDescription = description,
+  type = "website",
+  locale = "es_CL",
+  siteName = business.name,
+  pageType = "WebPage",
   canonical = Astro.url.pathname,
   robots = "index,follow",
   schema = [],
 } = Astro.props;
-const url = new URL(canonical, Astro.site);
+const url = new URL(new URL(canonical, Astro.site).pathname, Astro.site);
+const org = { "@id": new URL("/#organization", Astro.site).href };
+const site = { "@id": new URL("/#website", Astro.site).href };
+const preview = await getImage({
+  src: image,
+  width: 1200,
+  height: 630,
+  fit: "contain",
+  background: "#faf7fc",
+  format: "jpg",
+  quality: 83,
+});
+const cover = new URL(preview.src, Astro.site);
+const mark = await getImage({ src: logo, width: 300, format: "webp" });
+const icon = await getImage({ src: logo, width: 96, format: "png" });
+const service = schema.find((item) => item["@type"] === "Service");
+const serviceRef = { "@id": new URL("#service", url).href };
 ---
 
 <title>{title}</title>
+<link rel="icon" type="image/png" href={icon.src} />
 <meta name="description" content={description} />
 <link rel="canonical" href={url} />
 <meta name="robots" content={robots} />
 {business.searchVerification && (
   <meta name="google-site-verification" content={business.searchVerification} />
 )}
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="es_CL" />
+<meta property="og:type" content={type} />
+<meta property="og:locale" content={locale} />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:url" content={url} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
-{image && (
-  <>
-    <meta property="og:image" content={new URL(image, Astro.site)} />
-    <meta name="twitter:image" content={new URL(image, Astro.site)} />
-  </>
-)}
+<meta property="og:title" content={socialTitle} />
+<meta property="og:description" content={socialDescription} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={socialTitle} />
+<meta name="twitter:description" content={socialDescription} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image" content={cover} />
+<meta name="twitter:image" content={cover} />
+
 <script
   type="application/ld+json"
   is:inline
@@ -51,9 +81,48 @@ const url = new URL(canonical, Astro.site);
         "@type": "Organization",
         name: business.name,
         url: Astro.site,
-        logo: new URL(logo.src, Astro.site),
+        ...org,
+        logo: new URL(mark.src, Astro.site),
+        description:
+          "Entretención para eventos en Talca y la Región del Maule.",
+        telephone: "+" + business.whatsapp,
+        email: business.email,
+        location: { "@type": "City", name: business.city },
+        areaServed: business.region,
+        sameAs: [
+          "https://www.instagram.com/" + business.instagram + "/",
+          business.googleProfile,
+        ].filter(Boolean),
       },
-      ...schema,
+      {
+        "@type": "WebSite",
+        ...site,
+        url: Astro.site,
+        name: business.name,
+        publisher: org,
+        inLanguage: "es-CL",
+      },
+      {
+        "@type": pageType,
+        "@id": new URL("#webpage", url),
+        name: title,
+        description,
+        url,
+        isPartOf: site,
+        inLanguage: "es-CL",
+        mainEntity: service ? serviceRef : org,
+      },
+      ...schema.map((item) =>
+        item === service
+          ? {
+              ...serviceRef,
+              areaServed: business.city,
+              ...item,
+              image: cover,
+              provider: org,
+            }
+          : item,
+      ),
     ],
   }).replaceAll("<", "\\u003c")}
 />

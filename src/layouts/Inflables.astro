@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import Quote from "../components/home/Quote.astro";
-import { business, inflatableCities } from "../config/business";
+import { inflatableCities } from "../config/business";
 interface Props {
   title: string;
   description: string;
-  image: string;
+  image: ImageMetadata;
   model?: string;
 }
 const { title, description, image, model } = Astro.props;
@@ -29,8 +29,6 @@ const schema = [
     areaServed: inflatableCities,
     name: title,
     description,
-    provider: { "@type": "Organization", name: business.name, url: Astro.site },
-    image: new URL(image, Astro.site),
     url: new URL(Astro.url.pathname, Astro.site),
   },
 ];

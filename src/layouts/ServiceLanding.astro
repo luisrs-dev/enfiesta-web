@@ -52,8 +52,6 @@ const schema = [
     name,
     description,
     url,
-    image: new URL(photo.src.src, Astro.site),
-    provider: { "@type": "Organization", name: business.name, url: Astro.site },
   },
   {
     "@type": "BreadcrumbList",
@@ -68,7 +66,7 @@ const schema = [
 <BaseLayout
   title={name + " | Enfiesta"}
   {description}
-  image={photo.src.src}
+  image={photo.src}
   {schema}
 >
   <nav

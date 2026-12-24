@@ -1,0 +1,107 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Card from "../components/services/Card.astro";
+import { business } from "../config/business";
+export async function getStaticPaths() {
+  return (await getCollection("events", (e) => e.data.published)).map(
+    (event) => ({ params: { evento: event.id }, props: { event } }),
+  );
+}
+interface Props {
+  event: CollectionEntry<"events">;
+}
+const { event } = Astro.props;
+const { title, description, services } = event.data;
+const { Content } = await render(event);
+const catalog = await getCollection(
+  "services",
+  (s) => s.data.published && s.data.landing,
+);
+const cards = services.map((id) => {
+  const entry = catalog.find((s) => s.id === id);
+  if (!entry) throw new Error("Servicio de evento sin página: " + id);
+  return entry;
+});
+const photo = cards[0].data.gallery[0];
+const url = new URL(Astro.url.pathname, Astro.site);
+const schema = [
+  { "@type": "Service", name: title, url, description },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Inicio", item: Astro.site },
+      { "@type": "ListItem", position: 2, name: title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title + " | Enfiesta"}
+  {description}
+  image={photo.src}
+  {schema}
+>
+  <nav class="wrap py-4" aria-label="Ruta de navegación">
+    <a class="underline" href="/">
+      Inicio
+    </a>{" "}
+    / <span aria-current="page">{title}</span>
+  </nav>
+  <section class="bg-soft">
+    <div class="wrap grid md:grid-cols-2 items-center py-12 gap-8">
+      <div>
+        <h1 class="text-4xl lg:text-6xl">{title}</h1>
+        <p class="my-6">{description}</p>
+        <a
+          class="btn"
+          href={
+            "https://wa.me/" +
+            business.whatsapp +
+            "?text=" +
+            encodeURIComponent(
+              "Hola, quisiera cotizar " + title.toLowerCase() + ".",
+            )
+          }
+        >
+          Cotizar por WhatsApp
+        </a>
+      </div>
+      <Picture
+        fallbackFormat="webp"
+        src={photo.src}
+        alt={photo.alt}
+        formats={["avif"]}
+        widths={[320, 540, 800]}
+        sizes="(min-width:768px) 45vw,90vw"
+        class="rounded-3xl max-h-96 object-contain"
+        priority
+      />
+    </div>
+  </section>
+  <article class="wrap py-12">
+    <div class="max-w-3xl [&_h2]:mt-8 [&_h2]:text-3xl [&_p]:mb-4">
+      <Content />
+    </div>
+    <h2 class="mt-12">Compara las cabinas</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      {cards.map((service) => (
+        <Card {service} />
+      ))}
+    </div>
+    <p class="my-6">
+      ¿Tu evento es fuera de Talca? Indica la comuna y el sector del Maule para
+      consultar el traslado.
+    </p>
+    <div class="flex gap-6 flex-wrap items-center">
+      <a class="btn" href="/#cotizar">
+        Elegir servicios y cotizar
+      </a>
+      <a class="text-secondary underline" href="/cabina-360/#video">
+        Ver video de la cabina 360°
+      </a>
+    </div>
+  </article>
+</BaseLayout>

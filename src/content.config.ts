@@ -76,7 +76,7 @@ export const collections = {
   }),
   events: defineCollection({
     loader: loader("events"),
-    schema: base.extend({ services: z.array(z.string()) }),
+    schema: base.extend({ services: z.array(z.string()).min(1) }),
   }),
   locations: defineCollection({
     loader: loader("locations"),

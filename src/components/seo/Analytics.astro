@@ -1,0 +1,67 @@
+---
+import { business } from "../../config/business";
+interface Props {
+  service?: string;
+}
+---
+
+{/^G-[A-Z0-9]+$/.test(business.ga4) && <script
+  is:inline
+  define:vars={{ id: business.ga4, service: Astro.props.service }}
+>
+  let active = false;
+  let initialized = false;
+  function gtag() {
+    // gtag requiere un objeto Arguments en la cola de comandos.
+    // eslint-disable-next-line prefer-rest-params
+    (window.dataLayer ||= []).push(arguments);
+  }
+  const path = location.pathname;
+  const send = (event, params = {}) => {
+    if (active)
+      gtag("event", event, {
+        page_path: path,
+        service_name: service,
+        ...params,
+      });
+  };
+  window.addEventListener("enfiesta:analytics", ({ detail }) => {
+    active = detail === true;
+    window["ga-disable-" + id] = !active;
+    if (!active || initialized) return;
+    initialized = true;
+    // El gestor de consentimiento debe emitir la señal en cada navegación.
+
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", id, {
+      page_location: location.origin + path,
+      page_referrer: "",
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.append(tag);
+    if (service) send("service_view");
+  });
+  document.addEventListener("click", ({ target }) => {
+    const link = target.closest("a");
+    if (!link || link.closest("form")) return;
+    const button_location =
+      link.closest("header,footer")?.tagName.toLowerCase() || "main";
+    if (link.hostname === "wa.me")
+      send("whatsapp_click", { button_location, contact_method: "whatsapp" });
+    else if (link.protocol === "tel:")
+      send("phone_click", { button_location, contact_method: "phone" });
+    else if (link.hash === "#cotizar") send("quote_click", { button_location });
+  });
+  document.addEventListener(
+    "play",
+    ({ target }) => {
+      if (target instanceof HTMLVideoElement) send("video_play");
+    },
+    true,
+  );
+</script>}

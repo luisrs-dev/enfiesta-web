@@ -8,7 +8,7 @@ import Quote from "../components/home/Quote.astro";
 import { getCollection } from "astro:content";
 import EventPicker from "../components/home/EventPicker.astro";
 import { business } from "../config/business";
-import photo from "../assets/hero-temporal.png";
+
 import { Sparkles, MessageCircle } from "@lucide/astro";
 const services = (
   await getCollection("services", (s) => s.data.published)
@@ -16,9 +16,8 @@ const services = (
 ---
 
 <BaseLayout
-  title="Juegos inflables y entretención en el Maule | Enfiesta"
-  description="Cotiza el arriendo de juegos inflables, cabina 360°, toro mecánico y más para cumpleaños, matrimonios y eventos en la Región del Maule."
-  image={photo.src}
+  title="Cabina 360°, fotocabina e inflables en Talca | Enfiesta"
+  description="Arriendo de cabina 360°, cabina fotográfica y juegos inflables en Talca. Cotiza tu matrimonio, cumpleaños o evento de empresa y consulta traslados en el Maule."
 >
   <Hero />
   <section id="servicios" class="wrap py-16">
@@ -51,6 +50,18 @@ const services = (
     </a>
   </section>
   <InstagramGallery />
+  <section class="wrap py-12">
+    <h2>Eventos en Talca y el Maule</h2>
+    <p>
+      Trabajamos desde Talca. Si tu evento es en otra comuna, indícanos el
+      recinto y el sector para revisar el traslado de cada equipo.
+    </p>
+    <div class="mt-5 flex flex-wrap gap-6 font-bold text-secondary underline">
+      <a href="/matrimonios/">Ideas para matrimonios</a>
+      <a href="/eventos-corporativos/">Eventos de empresa</a>
+      <a href="/contacto/">Consultar cobertura</a>
+    </div>
+  </section>
   <Faq />
   <Quote services={services.map((s) => s.data.title)} />
   {business.whatsapp && (

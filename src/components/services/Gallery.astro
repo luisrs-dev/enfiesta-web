@@ -21,6 +21,9 @@ const label = (i: number) => views[i] ?? "Vista " + (i + 1);
       <Image
         src={photo}
         width={Math.min(1200, photo.width)}
+        widths={[320, 540, 760, 1080, 1200]}
+        sizes="(min-width: 1280px) 570px, (min-width: 768px) 45vw, 90vw"
+        fetchpriority={i === 0 ? "high" : "auto"}
         alt={title + " · " + label(i)}
         hidden={i !== 0}
         class="w-full rounded-3xl max-h-[65vh] object-contain bg-soft"

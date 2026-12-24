@@ -13,12 +13,12 @@ import { business } from "../../config/business";
         {business.region}
       </div>
       <h1>
-        Juegos inflables y <span class="text-primary">entretención</span> para
-        eventos en el Maule
+        Cabina 360°, <span class="text-primary">fotocabina</span> y juegos inflables en
+        Talca
       </h1>
       <p class="mt-6 text-lg max-w-md">
-        Desde cumpleaños hasta eventos de empresa. Elige tus juegos, cuéntanos
-        tu idea y armemos juntos la fiesta.
+        Entretención para matrimonios, cumpleaños y eventos de empresa en el
+        Maule. Elige tus servicios y consulta por tu fecha.
       </p>
       <div class="flex items-center flex-wrap gap-6 mt-8">
         <a class="btn" href="#cotizar">
@@ -35,8 +35,9 @@ import { business } from "../../config/business";
     </div>
     <figure>
       <Picture
+        fallbackFormat="webp"
         src={photo}
-        formats={["avif", "webp"]}
+        formats={["avif"]}
         widths={[360, 540, 760, 1080]}
         sizes="(min-width:1024px) 45vw, 90vw"
         alt="Niños bajando por un resbalín inflable de colores"

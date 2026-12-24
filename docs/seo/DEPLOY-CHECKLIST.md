@@ -1,0 +1,18 @@
+# Publicación con autorización
+
+1. Revisar las diferencias y aprobar textos, inventario de [migración](MIGRACION-WORDPRESS.md), respaldo y versión de retorno. Confirmar raíz real con `sudo nginx -T`. El encargo menciona /home/repositories/enfiesta-web, pero [el procedimiento vigente](../DEPLOYMENT.md) indica /home/repositories/enfiesta-live/current. No cambiar la raíz ni reutilizar un directorio de fuentes como destino de publicación. VPS_DIR debe ser el padre de current que sirve Nginx.
+2. Con Node de .nvmrc ejecutar `nvm use && pnpm install --frozen-lockfile && pnpm format && pnpm lint && pnpm check && pnpm build && pnpm test && node --test tests/deploy.node.mjs`. Revisar cambios de formato. Confirmar que solo las rutas públicas están en dist/sitemap-0.xml.
+3. Tras autorizar y registrar los cambios en main, con árbol limpio y .env.vps local configurado según el procedimiento, ejecutar `pnpm deploy:vps --dry-run`. Verificar host, destino y HEAD. Solo con permiso de publicación ejecutar `pnpm deploy:vps`. El script compila HEAD en el Mac. Exportar variables públicas antes de compilar. Revisar la versión anterior en releases y seguir el procedimiento de retorno si fallan las pruebas.
+4. Probar DNS, certificado para ambos hosts, HTTPS, caché y [reglas de Nginx](MIGRACION-WORDPRESS.md). Ejecutar `bash tests/production.sh`. Comprobar `curl -I https://enfiesta.cl/ruta-inexistente-seo/` (404), robots.txt, sitemap-index.xml y sitemap-0.xml (200). Revisar X-Robots-Tag y autorización en las tres ubicaciones externas. En el VPS autorizado ejecutar `cd /opt/enfiesta-360 && docker compose ps && bash check.sh`.
+5. Probar las tres nuevas rutas, tarjetas sociales con sus URL HTTPS, Instagram, llamada, correo, cotización y reproducción móvil. Inspeccionar el mensaje sin enviarlo. Validar JSON-LD en validator.schema.org y Rich Results Test. Confirmar que las imágenes y fuentes carguen sin errores. Medir Lighthouse y datos de campo en Search Console.
+6. En Search Console agregar la propiedad de dominio enfiesta.cl, copiar el TXT de Google al DNS y verificar. Para una propiedad de prefijo HTTPS, se admite PUBLIC_GOOGLE_SITE_VERIFICATION con el contenido de la etiqueta, sin HTML. Enviar https://enfiesta.cl/sitemap-index.xml, inspeccionar inicio, cabinas, eventos y contacto, probar URL publicada y solicitar indexación. Revisar canonical elegida, páginas excluidas, 404, consultas y clics.
+
+## Analítica opcional
+
+Crear un flujo web GA4, desactivar medición mejorada de formularios, enlaces salientes y demás eventos automáticos antes de activar el flujo. Desactivar recopilación de datos proporcionados por usuarios. Configurar PUBLIC_GA4_ID con el identificador público del flujo. No duplicar con GTM. Tras revisar privacidad, conectar el gestor de consentimiento. Al cargar cada página después del script de Analytics, emitir solo tras aceptación explícita
+
+```js
+window.dispatchEvent(new CustomEvent("enfiesta:analytics", { detail: true }));
+```
+
+Emitir false al revocar y gestionar eliminación de cookies en el gestor. Sin ID o aceptación no se carga Google. Verificar en red y DebugView con depuración de prueba que no haya solicitudes previas, eventos duplicados, parámetros de consulta, texto del mensaje ni valores del formulario. Revisar service_view, quote_click, whatsapp_click en enlaces directos, phone_click y video_play. La apertura de WhatsApp desde el formulario queda fuera de medición. No existe recepción confirmada de solicitudes ni envío a backend. Reservar contact_form_submit y generate_lead para confirmaciones reales sin datos del cotizador. Solo entonces marcar generate_lead como evento clave.

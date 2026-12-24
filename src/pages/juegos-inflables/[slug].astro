@@ -24,10 +24,10 @@ const { Content } = await render(product);
 ---
 
 <Inflables
-  title={title + " · Arriendo de inflables en el Maule"}
+  title={title + " en Talca"}
   model={title}
   description={`${description} Cotiza el traslado a Talca u otra comuna del Maule.`}
-  image={photos[0].src}
+  image={photos[0]}
 >
   <article class="wrap grid gap-8 py-10 md:grid-cols-2 lg:gap-14">
     <Gallery {photos} {title} views={product.data.views} />
