@@ -18,6 +18,7 @@ import { business } from "../../config/business";
     class="backdrop"
     id="hero-film"
     aria-hidden="true"
+    autoplay
     muted
     loop
     playsinline
@@ -94,17 +95,19 @@ import { business } from "../../config/business";
     navigator as Navigator & { connection?: { saveData?: boolean } }
   ).connection?.saveData;
   let enabled = !reduced.matches && !saver;
-  let visible = false;
+  const bounds = film.getBoundingClientRect();
+  let visible = bounds.bottom > 0 && bounds.top < innerHeight;
   function sync() {
-    if (!enabled || !visible || document.hidden) {
+    film.autoplay = enabled && visible && !document.hidden;
+    if (!film.autoplay) {
       film.pause();
       return;
     }
+    film.muted = true;
     if (!film.src)
       film.src = matchMedia("(max-width: 680px)").matches
         ? "/videos/inicio-movil.mp4"
         : "/videos/inicio.mp4";
-    film.muted = true;
     film.play().catch(() => {
       if (!film.paused || !visible || document.hidden) return;
       enabled = false;
@@ -140,6 +143,7 @@ import { business } from "../../config/business";
     }
   });
   document.addEventListener("visibilitychange", sync);
+  sync();
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();

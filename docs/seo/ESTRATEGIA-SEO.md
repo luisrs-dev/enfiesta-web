@@ -36,6 +36,6 @@ La colección products usa category con valores seco o agua. El catálogo comple
 
 ## Portada y cotización
 
-La portada usa la foto de la fiesta de espuma como imagen prioritaria. Los archivos inicio.mp4 e inicio-movil.mp4 son montajes sin audio de espuma, Everest, Metegol y cabina 360°. Hasta 680 px se selecciona el vertical. Se respeta movimiento reducido y ahorro de datos cuando el navegador lo indica. La reproducción de fondo queda fuera de video_play.
+La portada usa la foto de la fiesta de espuma como imagen prioritaria. Los archivos inicio.mp4 e inicio-movil.mp4 son montajes sin audio de espuma, Everest, Metegol y cabina 360°. Hasta 680 px se selecciona el vertical. El video arranca automáticamente en silencio al entrar en la portada visible. La pausa manual se mantiene al desplazarse hasta que se pulse reproducir. Se respeta movimiento reducido y ahorro de datos cuando el navegador lo indica. La reproducción de fondo queda fuera de video_play.
 
 La barra opcional transfiere servicio, evento, día e invitados al cotizador del mismo documento. No persiste valores, no los incluye en la URL y no abre WhatsApp sin la acción final. Revisar el encuadre, teclado, pausa, tráfico móvil y métricas de carga al publicar.

@@ -148,8 +148,19 @@ for (const width of [320, 1366])
       width === 320 ? "/videos/inicio-movil.mp4" : "/videos/inicio.mp4",
     );
     await expect(film).toHaveJSProperty("muted", true);
+    await expect(film).toHaveJSProperty("autoplay", true);
+    await expect
+      .poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
     await page.getByRole("button", { name: "Pausar video de fondo" }).click();
     await expect(film).toHaveJSProperty("paused", true);
+    await page.locator("#cotizar").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(film).toHaveJSProperty("paused", true);
+    await page
+      .getByRole("button", { name: "Reproducir video de fondo" })
+      .click();
+    await expect(film).toHaveJSProperty("paused", false);
     const panel = page.locator("#rapida");
     if (width === 320) await panel.locator("summary").click();
     await panel.locator("#quick-service").selectOption("Metegol");
