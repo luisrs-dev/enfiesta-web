@@ -1,0 +1,50 @@
+<aside
+  hidden
+  id="cookie-notice"
+  aria-labelledby="cookie-title"
+  class="fixed z-[90] bottom-3 left-3 w-[min(25rem,calc(100%-1.5rem))] max-h-[85dvh] overflow-auto rounded-3xl border border-line bg-white p-5 shadow-[0_8px_40px_#24152f30] sm:bottom-6 sm:left-6"
+>
+  <h2 id="cookie-title" class="font-display text-xl font-bold text-ink">
+    Cookies de análisis
+  </h2>
+  <p class="mt-1 text-sm leading-relaxed text-muted">
+    Con tu permiso, usamos Google Analytics para saber qué páginas visitas y
+    mejorar Enfiesta. Puedes cambiar tu elección al pie de la página.
+  </p>
+  <div class="mt-4 grid grid-cols-2 gap-2">
+    <button
+      type="button"
+      id="cookie-accept"
+      class="bg-primary-hover text-white hover:bg-secondary-hover"
+    >
+      Aceptar
+    </button>
+    <button
+      type="button"
+      id="cookie-reject"
+      class="border border-secondary text-secondary-hover hover:bg-soft"
+    >
+      Rechazar
+    </button>
+  </div>
+</aside>
+<style>
+  button {
+    min-height: 46px;
+    border-radius: 2rem;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.93rem;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 3px;
+  }
+  @media (max-width: 40rem) {
+    :global(
+      body:has(#cookie-notice:not([hidden])) a.fixed[aria-label="WhatsApp"]
+    ) {
+      visibility: hidden;
+    }
+  }
+</style>

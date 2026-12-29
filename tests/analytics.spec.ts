@@ -26,7 +26,7 @@ test("GA4 queda inactivo en localhost y en la 404", async ({ page }) => {
 
 for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
   test(
-    "GA4 automático sin cookies y sin datos del formulario en " + host,
+    "GA4 con aceptación y sin datos del formulario en " + host,
     async ({ page, request }) => {
       test.skip(!measurement, "Medición desactivada");
       const tags: string[] = [];
@@ -47,11 +47,21 @@ for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
         return route.abort();
       });
       await page.goto("https://" + host + "/cabina-360/?nombre=Privado#dato");
+      expect(tags).toHaveLength(0);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.locator("#cookie-reject").click();
+      await page.reload();
+      await expect(page.locator("#cookie-notice")).toBeHidden();
+      expect(tags).toHaveLength(0);
+      await page.locator("#cookie-settings").click();
+      await expect(page.locator("#cookie-accept")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await page.setViewportSize({ width: 1280, height: 900 });
       expect((await queue(page))[0]).toEqual([
         "consent",
         "default",
         {
-          analytics_storage: "denied",
+          analytics_storage: "granted",
           ad_storage: "denied",
           ad_user_data: "denied",
           ad_personalization: "denied",
@@ -106,6 +116,21 @@ for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
       expect(JSON.stringify(await queue(page))).not.toMatch(
         /Privado|#dato|LugarSecreto|2030-05-01|wa\.me|56998895920/,
       );
+      await page.reload();
+      await expect.poll(() => tags.length).toBe(2);
+      await page.evaluate(() => {
+        document.cookie = "_ga=test; Path=/";
+      });
+      await page.locator("#cookie-settings").click();
+      await Promise.all([
+        page.waitForEvent("load"),
+        page.locator("#cookie-reject").click(),
+      ]);
+      expect(await page.evaluate(() => document.cookie)).not.toContain("_ga=");
+      expect(await queue(page)).toEqual([]);
+      await page.evaluate(() =>
+        localStorage.setItem("enfiesta:analytics:v1", "yes"),
+      );
       const signal =
         host === "enfiesta.cl" ? "doNotTrack" : "globalPrivacyControl";
       await page.addInitScript((key) => {
@@ -116,7 +141,7 @@ for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
       await page.reload();
       expect(await queue(page)).toEqual([]);
       await page.unrouteAll({ behavior: "wait" });
-      expect(tags).toHaveLength(1);
+      expect(tags).toHaveLength(2);
     },
   );
 }

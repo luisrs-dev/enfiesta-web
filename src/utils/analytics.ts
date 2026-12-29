@@ -55,8 +55,6 @@ export function initAnalytics(config: HTMLMetaElement) {
   )
     return;
   config.dataset.ready = "true";
-  let quoteStarted = false;
-  const played = new Set<string>();
   const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
   if (
     privacy.globalPrivacyControl ||
@@ -65,10 +63,75 @@ export function initAnalytics(config: HTMLMetaElement) {
   )
     return;
 
-  // Medición automática sin atribuir consentimiento al visitante.
+  const notice = document.getElementById("cookie-notice");
+  const settings = document.getElementById("cookie-settings");
+  const accept = document.getElementById("cookie-accept");
+  const reject = document.getElementById("cookie-reject");
+  if (!notice || !settings || !accept || !reject) return;
+  const key = "enfiesta:analytics:v1";
+  let choice: string | null = null;
+  try {
+    choice = localStorage.getItem(key);
+  } catch {
+    /* Solo este documento */
+  }
+  settings.hidden = false;
+  notice.hidden = choice === "yes" || choice === "no";
+  settings.onclick = () => {
+    notice.hidden = false;
+    accept.focus();
+  };
+  const apply = (allowed: boolean) => {
+    if (allowed) {
+      if (!window.gtag) startAnalytics(id, path, service);
+      return;
+    }
+    send = undefined;
+    if (window.gtag) {
+      window[`ga-disable-${id}`] = true;
+      window.gtag("consent", "update", { analytics_storage: "denied" });
+    }
+    for (const part of document.cookie.split(";")) {
+      const name = part.split("=")[0].trim();
+      if (!/^_ga(?:_[A-Za-z0-9_-]+)?$/.test(name)) continue;
+      for (const domain of [
+        "",
+        "; Domain=enfiesta.cl",
+        "; Domain=" + location.hostname,
+      ]) {
+        document.cookie = name + "=; Max-Age=0; Path=/" + domain;
+      }
+    }
+    if (window.gtag) location.reload();
+  };
+  const choose = (allowed: boolean) => {
+    try {
+      localStorage.setItem(key, allowed ? "yes" : "no");
+    } catch {
+      /* Solo este documento */
+    }
+    notice.hidden = true;
+    if (settings.getBoundingClientRect().top < innerHeight)
+      settings.focus({ preventScroll: true });
+    apply(allowed);
+  };
+  accept.onclick = () => choose(true);
+  reject.onclick = () => choose(false);
+  window.addEventListener("storage", (event) => {
+    if (event.key === key || event.key === null) {
+      notice.hidden = event.newValue !== null;
+      apply(event.newValue === "yes");
+    }
+  });
+  if (choice === "yes") apply(true);
+}
+
+function startAnalytics(id: string, path: string, service?: string) {
+  let quoteStarted = false;
+  const played = new Set<string>();
   window.gtag = gtag;
   window.gtag("consent", "default", {
-    analytics_storage: "denied",
+    analytics_storage: "granted",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied",
