@@ -10,6 +10,7 @@ import {
   Video,
   Timer,
   Target,
+  Droplets,
   Bubbles,
   PartyPopper,
   Orbit,
@@ -30,6 +31,7 @@ const { services, model, extras, eventTypes = events } = Astro.props;
 const multiple = services.length > 1;
 const icons: Record<string, typeof Castle> = {
   "Juegos inflables": Castle,
+  "Juegos acuáticos": Droplets,
   "Cabina 360°": Video,
   "Cabina fotográfica": Camera,
   "Toro mecánico": PartyPopper,

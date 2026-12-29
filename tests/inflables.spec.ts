@@ -6,7 +6,7 @@ for (const width of [320, 1366])
     if (width === 320) {
       await page.getByRole("button", { name: "Menú" }).click();
       await page.locator("#menu summary").first().click();
-      await page.locator("#menu").getByText("Juegos inflables").click();
+      await page.locator("#menu").getByText("Ver todos los inflables").click();
     } else await page.locator("#juegos-inflables").click();
     await expect(page).toHaveURL(/\/juegos-inflables\/$/);
     await expect(page.locator("h1")).toHaveCount(1);
@@ -14,7 +14,10 @@ for (const width of [320, 1366])
       "href",
       "https://enfiesta.cl/juegos-inflables/",
     );
-    await expect(page.locator("header img")).toHaveAttribute("alt", "Enfiesta");
+    await expect(page.locator("header a[href='/'] img")).toHaveAttribute(
+      "alt",
+      "Enfiesta",
+    );
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -131,4 +134,46 @@ for (const width of [320, 1366])
     }
     await coverage.getByText("Consultar por otra comuna").click();
     await expect(page.getByLabel("Comuna", { exact: true })).toHaveValue("");
+  });
+for (const width of [320, 1366])
+  test("Categorías y cotización acuática " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.goto("/");
+    await expect(page.locator("#juegos-acuaticos")).toHaveAttribute(
+      "href",
+      "/juegos-acuaticos/",
+    );
+    if (width === 320) await page.getByRole("button", { name: "Menú" }).click();
+    await page
+      .locator("#menu summary")
+      .filter({ hasText: "Juegos inflables" })
+      .click();
+    await page.locator("#menu").getByText("Juegos acuáticos").click();
+    await expect(page).toHaveURL("/juegos-acuaticos/");
+    await expect(page.locator("#modelos h3")).toHaveText([
+      "Parque acuático",
+      "Deslizador de agua",
+    ]);
+    await page
+      .locator("#modelos article")
+      .first()
+      .getByText("Cotizar", { exact: true })
+      .click();
+    await expect(
+      page.getByLabel("Juegos acuáticos", { exact: true }),
+    ).toBeChecked();
+    await expect(page.locator("textarea[name=Comentarios]")).toHaveValue(
+      /Parque acuático/,
+    );
+    await page
+      .locator("#modelos")
+      .screenshot({ path: "test-results/agua-" + width + ".png" });
+    await page.locator("#secos").click();
+    await expect(page.locator("#modelos article:visible h3")).toHaveText([
+      "Tobogán doble",
+      "Tobogán Everest",
+      "Saltarín con resbalín",
+    ]);
+    await page.locator("#modelos nav").getByText("Todos").click();
+    await expect(page.locator("#modelos article:visible")).toHaveCount(5);
   });

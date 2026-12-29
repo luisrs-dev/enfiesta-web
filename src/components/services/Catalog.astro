@@ -1,0 +1,188 @@
+---
+import { Image } from "astro:assets";
+import { Castle, Droplets, LayoutGrid } from "@lucide/astro";
+import Specs from "./Specs.astro";
+import { catalog } from "../../utils/inflables";
+interface Props {
+  aquatic?: boolean;
+}
+const { aquatic } = Astro.props;
+const { all, dry, water } = await catalog();
+const products = aquatic ? water : all;
+---
+
+<nav aria-label="Tipos de inflables" class="flex flex-wrap gap-3 mb-7">
+  <a
+    href="/juegos-inflables/#modelos"
+    aria-current={!aquatic ? "true" : undefined}
+  >
+    <LayoutGrid size={18} />
+    Todos ({all.length})
+  </a>
+  <a id="secos" href="/juegos-inflables/#secos">
+    <Castle size={18} />
+    Inflables secos ({dry.length})
+  </a>
+  <a href="/juegos-acuaticos/" aria-current={aquatic ? "page" : undefined}>
+    <Droplets size={18} />
+    Juegos de agua ({water.length})
+  </a>
+</nav>
+<div
+  class:list={[
+    "grid items-start md:grid-cols-2 gap-6",
+    !aquatic && "lg:grid-cols-3",
+  ]}
+>
+  {products.map((product) => {
+    const { data, id } = product;
+    const detail = data.detail && product.body?.trim();
+    const url = "/juegos-inflables/" + id + "/";
+    return (
+      <article
+        data-category={data.category}
+        class="rounded-3xl border border-line shadow-card overflow-hidden"
+      >
+        {detail ? (
+          <a href={url}>
+            <Image
+              width={Math.min(data.photos[0].width, 800)}
+              src={data.photos[0]}
+              alt={data.title}
+              class:list={[
+                "w-full aspect-[4/3] object-cover",
+                { "object-[center_22%]": id === "everest" },
+              ]}
+            />
+          </a>
+        ) : (
+          <Image
+            src={data.photos[0]}
+            alt={data.title}
+            class:list={[
+              "w-full aspect-[4/3] object-cover",
+              { "object-[center_22%]": id === "everest" },
+            ]}
+          />
+        )}
+        <div class="p-6">
+          <h3>{data.title}</h3>
+          <p class="my-3">{data.description}</p>
+          {detail ? (
+            <>
+              <strong>
+                {data.dimensions === "Por confirmar"
+                  ? "Medidas por confirmar"
+                  : data.dimensions}
+              </strong>
+              {data.ages && <p>Edad recomendada: {data.ages}</p>}
+              <div class="flex flex-wrap items-center gap-4 mt-4">
+                <a class="font-bold text-secondary" href={url}>
+                  Ver detalles →
+                </a>
+                <a
+                  href="#cotizar"
+                  data-model={data.title}
+                  data-item={id}
+                  class="btn"
+                >
+                  Cotizar
+                </a>
+              </div>
+            </>
+          ) : (
+            <details>
+              <summary class="text-secondary font-bold">
+                Ver especificaciones
+              </summary>
+              <Specs product={product} />
+              <a
+                href="#cotizar"
+                data-model={data.title}
+                data-item={id}
+                class="btn"
+              >
+                Cotizar este modelo
+              </a>
+            </details>
+          )}
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 2rem;
+    font-weight: 800;
+    color: var(--color-secondary-hover);
+  }
+  nav a[aria-current="true"],
+  nav a[aria-current="page"],
+  nav a:hover {
+    background: var(--color-secondary-hover);
+    color: white;
+  }
+  @media (max-width: 36rem) {
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    nav a {
+      padding: 0.65rem 0.35rem;
+      font-size: 0.86rem;
+      justify-content: center;
+      text-align: center;
+      min-height: 46px;
+    }
+    nav a:first-child {
+      grid-column: 1/-1;
+    }
+    nav a :global(svg) {
+      flex-shrink: 0;
+    }
+  }
+  #secos {
+    scroll-margin-top: 6rem;
+  }
+</style>
+<script>
+  const dryLink = document.getElementById("secos");
+  if (dryLink && location.pathname.startsWith("/juegos-inflables/")) {
+    const filter = () => {
+      if (location.hash === "#cotizar") return;
+      const dry = location.hash === "#secos";
+      document
+        .querySelectorAll<HTMLElement>('#modelos [data-category="agua"]')
+        .forEach((card) => (card.hidden = dry));
+      dryLink.setAttribute("aria-current", String(dry));
+      dryLink.previousElementSibling?.setAttribute(
+        "aria-current",
+        String(!dry),
+      );
+    };
+    filter();
+    window.addEventListener("hashchange", filter);
+  }
+  document.querySelectorAll<HTMLAnchorElement>("[data-model]").forEach(
+    (link) =>
+      (link.onclick = () => {
+        const field = document.querySelector<HTMLTextAreaElement>(
+          'textarea[name="Comentarios"]',
+        )!;
+        field.value =
+          "Modelo: " +
+          link.dataset.model +
+          "\n" +
+          field.value.replace(/^Modelo: .*\n/, "");
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }),
+  );
+</script>

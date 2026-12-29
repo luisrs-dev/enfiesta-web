@@ -10,7 +10,10 @@ for (const width of [320, 1366]) {
     ).toBe(width);
     await page.screenshot({ path: "test-results/" + width + ".png" });
     if (width === 320) await page.getByRole("button", { name: "Menú" }).click();
-    await page.locator("nav summary").first().click();
+    await page
+      .locator("#menu summary")
+      .filter({ hasText: "Servicios" })
+      .click();
     await page.locator("#menu").getByText("Cabina 360°").click();
     await expect(page).toHaveURL(/\/cabina-360\/$/);
     await page.getByRole("link", { name: "Cotizar cabina" }).click();

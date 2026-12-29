@@ -1,6 +1,7 @@
 ---
 title: Tobogán Everest
 description: Una gran bajada azul con dos escaleras laterales y una cima nevada.
+category: seco
 published: true
 detail: true
 order: 2

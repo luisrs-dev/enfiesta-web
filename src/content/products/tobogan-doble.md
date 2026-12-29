@@ -1,6 +1,7 @@
 ---
 title: Tobogán doble
 description: Dos pistas de deslizamiento con una subida central.
+category: seco
 published: true
 detail: true
 order: 1

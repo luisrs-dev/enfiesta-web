@@ -18,6 +18,7 @@ interface Props {
 const services = Astro.props.services.filter((service) => service.data.landing);
 const localQuote =
   Astro.url.pathname === "/" ||
+  Astro.url.pathname === "/juegos-acuaticos/" ||
   services.some(({ id }) => Astro.url.pathname.startsWith("/" + id + "/"));
 const links = [
   ["Inicio", "/"],
@@ -47,6 +48,9 @@ const links = [
       <nav aria-label="Servicios de Enfiesta">
         <h2>Servicios</h2>
         <ul>
+          <li>
+            <a href="/juegos-acuaticos/">Juegos acuáticos</a>
+          </li>
           {services.map(({ id, data }) => (
             <li>
               <a href={"/" + id + "/"}>{data.title}</a>

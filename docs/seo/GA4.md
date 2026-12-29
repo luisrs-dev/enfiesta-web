@@ -38,3 +38,7 @@ Si se agrega un backend, importar trackEvent desde src/utils/analytics y llamar 
 5. Si no aparecen datos, revisar el flujo seleccionado, filtros internos, restricciones del navegador, bloqueadores y política de seguridad de contenido. Las pruebas locales validan la cola y la carga simulada. La recepción en Google requiere acceso a la propiedad y despliegue.
 
 Referencias de Google sobre [vistas manuales](https://developers.google.com/analytics/devguides/collection/ga4/views), [consentimiento](https://developers.google.com/tag-platform/security/guides/consent) e [informes en tiempo real](https://support.google.com/analytics/answer/9271392?hl=es).
+
+## Catálogo de inflables
+
+Con aceptación, catalog_select registra catalog_category (todos, seco, agua o espuma). model_quote usa item_id del enlace de catálogo. Las vistas de ficha y los clics a WhatsApp se comparan por page_path. Los clics expresan intención, sin confirmar una reserva. Registrar los parámetros como dimensiones de evento en GA4 para usarlos en informes. No se leen campos del formulario.

@@ -2,6 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import InstagramGallery from "../components/home/InstagramGallery.astro";
 import Faq from "../components/home/Faq.astro";
+import { Image } from "astro:assets";
+import everest from "../assets/inflables/everest.jpg";
+import park from "../assets/inflables/parque-acuatico.png";
 import Hero from "../components/home/Hero.astro";
 import Card from "../components/services/Card.astro";
 import Quote from "../components/home/Quote.astro";
@@ -28,10 +31,46 @@ const services = (
     <h2 class="text-center">
       Elige la <span class="text-secondary">diversión</span>
     </h2>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-9">
-      {services.map((service) => (
-        <Card service={service} />
+    <div class="grid gap-5 md:grid-cols-2 mt-9">
+      {(
+        [
+          [
+            "juegos-inflables",
+            "Juegos inflables",
+            "Ver catálogo completo",
+            everest,
+          ],
+          ["juegos-acuaticos", "Juegos acuáticos", "Ver juegos de agua", park],
+        ] as const
+      ).map(([id, title, cta, photo]) => (
+        <a
+          {id}
+          href={"/" + id + "/"}
+          class="relative overflow-hidden rounded-3xl bg-ink min-h-64 flex items-end p-6 sm:p-8"
+        >
+          <Image
+            src={photo}
+            alt=""
+            width={Math.min(900, photo.width)}
+            class:list={[
+              "absolute inset-0 w-full h-full object-cover",
+              { "object-[center_22%]": photo === everest },
+            ]}
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-ink via-ink/60 to-transparent"></div>
+          <div class="relative text-white">
+            <h3 class="text-3xl mb-2">{title}</h3>
+            <span class="font-bold">{cta} →</span>
+          </div>
+        </a>
       ))}
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-5">
+      {services
+        .filter((s) => s.id !== "juegos-inflables")
+        .map((service) => (
+          <Card service={service} />
+        ))}
     </div>
   </section>
   <EventPicker {services} />
@@ -63,7 +102,9 @@ const services = (
     </div>
   </section>
   <Faq />
-  <Quote services={services.map((s) => s.data.title)} />
+  <Quote
+    services={[...services.map((s) => s.data.title), "Juegos acuáticos"]}
+  />
   {business.whatsapp && (
     <a
       href={"https://wa.me/" + business.whatsapp}
@@ -75,10 +116,12 @@ const services = (
   )}
 </BaseLayout>
 <style>
-  #servicios :global(#planetario-movil) {
-    @media (min-width: 64rem) {
-      grid-column: span 2;
+  @media (min-width: 40rem) {
+    #servicios :global(#metegol) {
+      grid-column: 1/-1;
     }
+  }
+  #servicios :global(#planetario-movil) {
     background: var(--color-space);
     color: white;
   }

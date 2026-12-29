@@ -16,7 +16,7 @@ test("Inventario público y metadatos", async ({ page }) => {
     (m) => m[1],
   );
   expect(urls.sort()).toEqual(paths.map((p) => origin + p).sort());
-  expect(paths).toHaveLength(17);
+  expect(paths).toHaveLength(18);
   expect(paths.join(" ")).not.toMatch(
     /tobogan-simple-de-agua|tobogan-de-agua-con-piscina|utalca|upload-videos|360-media|robot-led|admin|login/,
   );

@@ -1,6 +1,7 @@
 ---
 title: Parque acuático
 description: Toboganes con forma de tiburón que desembocan en una piscina inflable.
+category: agua
 published: true
 detail: true
 order: 3

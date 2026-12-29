@@ -1,6 +1,7 @@
 ---
 title: Tobogán de agua con piscina
 description: Tobogán acuático con piscina de 20 m de diámetro.
+category: agua
 published: false
 detail: true
 order: 2

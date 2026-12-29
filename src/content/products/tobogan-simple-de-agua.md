@@ -1,6 +1,7 @@
 ---
 title: Tobogán simple de agua
 description: Una pista de agua con escalera lateral y zona de llegada.
+category: agua
 published: false
 detail: true
 order: 3

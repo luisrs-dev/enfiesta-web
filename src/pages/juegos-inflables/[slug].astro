@@ -24,6 +24,7 @@ const { Content } = await render(product);
 ---
 
 <Inflables
+  water={product.data.category === "agua"}
   title={title + " en Talca"}
   model={title}
   description={`${description} Cotiza el traslado a Talca u otra comuna del Maule.`}
@@ -48,7 +49,11 @@ const { Content } = await render(product);
       )}
     </div>
     <div>
-      <span class="eyebrow">Juegos inflables</span>
+      <span class="eyebrow">
+        {product.data.category === "agua"
+          ? "Juegos acuáticos"
+          : "Juegos inflables"}
+      </span>
       <h1 class="text-4xl lg:text-5xl mb-4">{title}</h1>
       <Content />
       <h2 class="mt-6 text-2xl">Especificaciones</h2>
@@ -60,7 +65,13 @@ const { Content } = await render(product);
   </article>
   <section class="wrap grid md:grid-cols-2 gap-8 pb-12">
     <div>
-      <InflatableCoverage />
+      {product.data.category === "agua" ? (
+        <a class="btn" href="/juegos-acuaticos/">
+          Ver juegos de agua
+        </a>
+      ) : (
+        <InflatableCoverage />
+      )}
       <a
         class="mt-4 inline-block font-bold text-secondary"
         href="/juegos-inflables/#modelos"

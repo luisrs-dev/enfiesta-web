@@ -65,6 +65,7 @@ export const collections = {
       base.extend({
         views: z.array(z.string()).default([]),
         video: z.string().startsWith("/videos/").endsWith(".mp4").optional(),
+        category: z.enum(["seco", "agua"]),
         photos: z.array(image()).min(1),
         order: z.number().default(99),
         pool: z.string().optional(),

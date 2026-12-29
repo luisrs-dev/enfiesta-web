@@ -5,7 +5,10 @@ for (const width of [320, 1366])
     await page.goto("/");
     if (width === 320) {
       await page.getByRole("button", { name: "Menú" }).click();
-      await page.locator("#menu summary").first().click();
+      await page
+        .locator("#menu summary")
+        .filter({ hasText: "Servicios" })
+        .click();
       await page.locator("#menu").getByText("Planetario móvil").click();
     } else await page.locator("#planetario-movil").click();
     await expect(page).toHaveURL("/planetario-movil/");

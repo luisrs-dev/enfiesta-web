@@ -29,3 +29,7 @@ Canonical absoluto en https://enfiesta.cl con barra final, idioma es-CL y og:loc
 | /planetario-movil/                       | Planetario móvil en Talca para colegios y eventos \| Enfiesta | Cotiza el planetario móvil en Talca para colegios, ferias científicas y cumpleaños. Conoce el domo con proyecciones de astronomía en 360° y consulta traslados.   |
 | /reloj-mecanico/                         | Arriendo de reloj mecánico en Talca \| Enfiesta               | Arrienda el Reloj Demoledor en Talca para cumpleaños, alianzas y eventos de empresa. Cotiza el reloj mecánico y consulta disponibilidad en el Maule.              |
 | /toro-mecanico/                          | Arriendo de toro mecánico en Talca \| Enfiesta                | Cotiza el arriendo de toro mecánico para cumpleaños, fiestas de empresa y celebraciones en Talca. Consulta disponibilidad y traslado en la Región del Maule.      |
+
+## Categorías de inflables
+
+La colección products usa category con valores seco o agua. El catálogo completo vive en /juegos-inflables/ y #secos filtra sin crear otra página indexable. /juegos-acuaticos/ agrupa solo modelos de agua y enlaza la fiesta de espuma como complemento. Las fichas mantienen su URL y canonical bajo /juegos-inflables/. No se generan páginas por comuna. Confirmar el traslado de los juegos de agua según el recinto.

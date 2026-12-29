@@ -131,6 +131,22 @@ for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
       await page.evaluate(() =>
         localStorage.setItem("enfiesta:analytics:v1", "yes"),
       );
+      await page.goto("https://" + host + "/juegos-acuaticos/");
+      await page.locator("#modelos [data-model]").first().click();
+      await page.evaluate(() =>
+        document.addEventListener("click", (e) => e.preventDefault()),
+      );
+      await page.locator('main a[href="/fiesta-de-espuma/"]').click();
+      expect(await queue(page)).toContainEqual([
+        "event",
+        "catalog_select",
+        expect.objectContaining({ catalog_category: "espuma" }),
+      ]);
+      expect(await queue(page)).toContainEqual([
+        "event",
+        "model_quote",
+        expect.objectContaining({ item_id: "parque-acuatico" }),
+      ]);
       const signal =
         host === "enfiesta.cl" ? "doNotTrack" : "globalPrivacyControl";
       await page.addInitScript((key) => {
@@ -141,7 +157,7 @@ for (const host of ["enfiesta.cl", "www.enfiesta.cl"]) {
       await page.reload();
       expect(await queue(page)).toEqual([]);
       await page.unrouteAll({ behavior: "wait" });
-      expect(tags).toHaveLength(2);
+      expect(tags).toHaveLength(3);
     },
   );
 }

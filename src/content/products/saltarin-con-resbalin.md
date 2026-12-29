@@ -1,6 +1,7 @@
 ---
 title: Saltarín con resbalín
 description: Zona de salto con malla y un resbalín frontal.
+category: seco
 published: true
 detail: true
 order: 5

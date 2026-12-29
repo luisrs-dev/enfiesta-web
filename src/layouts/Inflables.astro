@@ -6,13 +6,15 @@ interface Props {
   title: string;
   description: string;
   image: ImageMetadata;
+  water?: boolean;
   model?: string;
 }
-const { title, description, image, model } = Astro.props;
+const { water, title, description, image, model } = Astro.props;
 const crumbs = [
   ["Inicio", "/"],
   ["Juegos inflables", "/juegos-inflables/"],
 ];
+if (water) crumbs.push(["Juegos acuáticos", "/juegos-acuaticos/"]);
 if (model) crumbs.push([model, Astro.url.pathname]);
 const schema = [
   {
@@ -26,7 +28,7 @@ const schema = [
   },
   {
     "@type": "Service",
-    areaServed: inflatableCities,
+    areaServed: water ? undefined : inflatableCities,
     name: title,
     description,
     url: new URL(Astro.url.pathname, Astro.site),
@@ -53,7 +55,10 @@ const schema = [
     )}
   </nav>
   <slot />
-  <Quote services={["Juegos inflables"]} model={model}>
+  <Quote
+    services={[water ? "Juegos acuáticos" : "Juegos inflables"]}
+    model={model}
+  >
     <label class="sm:col-span-2">
       Sector del evento (opcional)
       <input name="Sector" placeholder="Barrio, localidad o sector rural" />

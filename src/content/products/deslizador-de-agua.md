@@ -1,6 +1,7 @@
 ---
 title: Deslizador de agua
 description: Pista de agua alargada con bordes laterales y arco superior.
+category: agua
 published: true
 detail: true
 order: 4

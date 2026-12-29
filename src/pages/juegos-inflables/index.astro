@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import Catalog from "../../components/services/Catalog.astro";
+import { catalog } from "../../utils/inflables";
 import { Image } from "astro:assets";
 import {
   ArrowDown,
@@ -10,13 +11,11 @@ import {
   ChevronDown,
 } from "@lucide/astro";
 import Inflables from "../../layouts/Inflables.astro";
-import Specs from "../../components/services/Specs.astro";
+
 import photo from "../../assets/inflables/doble.png";
 import InflatableCoverage from "../../components/services/InflatableCoverage.astro";
 
-const products = (
-  await getCollection("products", (p) => p.data.published)
-).sort((a, b) => a.data.order - b.data.order);
+const { all: products } = await catalog();
 const questions = [
   [
     "¿Qué espacio necesito para instalar un inflable?",
@@ -88,67 +87,7 @@ const questions = [
     {products.length > 0 ? (
       <>
         <h2>Elige tu inflable</h2>
-        <div class="grid items-start md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => {
-            const { data, id } = product;
-            const detail = data.detail && product.body?.trim();
-            const url = "/juegos-inflables/" + id + "/";
-            return (
-              <article class="rounded-3xl border border-line shadow-card overflow-hidden">
-                {detail ? (
-                  <a href={url}>
-                    <Image
-                      width={Math.min(data.photos[0].width, 800)}
-                      src={data.photos[0]}
-                      alt={data.title}
-                      class:list={[
-                        "w-full aspect-[4/3] object-cover",
-                        { "object-[center_22%]": id === "everest" },
-                      ]}
-                    />
-                  </a>
-                ) : (
-                  <Image
-                    src={data.photos[0]}
-                    alt={data.title}
-                    class:list={[
-                      "w-full aspect-[4/3] object-cover",
-                      { "object-[center_22%]": id === "everest" },
-                    ]}
-                  />
-                )}
-                <div class="p-6">
-                  <h3>{data.title}</h3>
-                  <p class="my-3">{data.description}</p>
-                  {detail ? (
-                    <>
-                      <strong>{data.dimensions}</strong>
-                      {data.ages && <p>Edad recomendada: {data.ages}</p>}
-                      <div class="flex flex-wrap items-center gap-4 mt-4">
-                        <a class="font-bold text-secondary" href={url}>
-                          Ver detalles →
-                        </a>
-                        <a href="#cotizar" data-model={data.title} class="btn">
-                          Cotizar
-                        </a>
-                      </div>
-                    </>
-                  ) : (
-                    <details>
-                      <summary class="text-secondary font-bold">
-                        Ver especificaciones
-                      </summary>
-                      <Specs product={product} />
-                      <a href="#cotizar" data-model={data.title} class="btn">
-                        Cotizar este modelo
-                      </a>
-                    </details>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <Catalog />
       </>
     ) : (
       <>
@@ -197,19 +136,3 @@ const questions = [
     </div>
   </section>
 </Inflables>
-<script>
-  document.querySelectorAll<HTMLAnchorElement>("[data-model]").forEach(
-    (link) =>
-      (link.onclick = () => {
-        const field = document.querySelector<HTMLTextAreaElement>(
-          'textarea[name="Comentarios"]',
-        )!;
-        field.value =
-          "Modelo: " +
-          link.dataset.model +
-          "\n" +
-          field.value.replace(/^Modelo: .*\n/, "");
-        field.dispatchEvent(new Event("input", { bubbles: true }));
-      }),
-  );
-</script>

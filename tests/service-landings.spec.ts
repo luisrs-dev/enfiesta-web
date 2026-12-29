@@ -16,7 +16,10 @@ for (const [slug, title] of [
       await page.goto("/");
       if (width === 320) {
         await page.getByRole("button", { name: "Menú" }).click();
-        await page.locator("#menu summary").first().click();
+        await page
+          .locator("#menu summary")
+          .filter({ hasText: "Servicios" })
+          .click();
         await page.locator("#menu").getByText(title).click();
       } else await page.locator("#" + slug).click();
       await expect(page).toHaveURL("/" + slug + "/");

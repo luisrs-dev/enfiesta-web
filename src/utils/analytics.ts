@@ -8,6 +8,8 @@ type Placement =
   | "instagram"
   | "preview";
 type AnalyticsEvent =
+  | { name: "catalog_select"; category: "agua" | "seco" | "todos" | "espuma" }
+  | { name: "model_quote"; item: string }
   | {
       name:
         | "whatsapp_click"
@@ -139,6 +141,8 @@ function startAnalytics(id: string, path: string, service?: string) {
   send = (action) =>
     window.gtag?.("event", action.name, {
       page_path: path,
+      ...("category" in action && { catalog_category: action.category }),
+      ...("item" in action && { item_id: action.item }),
       ...(service && { service_name: service }),
       ...("location" in action && { button_location: action.location }),
     });
@@ -177,6 +181,23 @@ function startAnalytics(id: string, path: string, service?: string) {
     }
     const link = target.closest("a");
     if (!link || link.closest("form")) return;
+    if (link.origin === location.origin) {
+      if (link.pathname === "/juegos-acuaticos/")
+        trackEvent({ name: "catalog_select", category: "agua" });
+      if (link.pathname === "/juegos-inflables/")
+        trackEvent({
+          name: "catalog_select",
+          category: link.hash === "#secos" ? "seco" : "todos",
+        });
+      if (
+        path === "/juegos-acuaticos/" &&
+        link.pathname === "/fiesta-de-espuma/"
+      )
+        trackEvent({ name: "catalog_select", category: "espuma" });
+      const item = link.getAttribute("data-item");
+      if (item && link.closest("#modelos article") && /^[a-z0-9-]+$/.test(item))
+        trackEvent({ name: "model_quote", item });
+    }
     const placement = link.closest("header")
       ? "header"
       : link.closest("footer")
