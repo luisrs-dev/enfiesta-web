@@ -32,9 +32,6 @@ const { Content } = await render(product);
   <article class="wrap grid gap-8 py-10 md:grid-cols-2 lg:gap-14">
     <div class="min-w-0">
       <Gallery {photos} {title} views={product.data.views} />
-      {product.id === "parque-acuatico" && (
-        <p class="text-center text-sm text-muted">Ilustración referencial</p>
-      )}
       {product.data.video && (
         <figure class="mt-6">
           <h2 class="mb-3 text-2xl">{title} en acción</h2>

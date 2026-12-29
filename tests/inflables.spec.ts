@@ -50,6 +50,12 @@ test("Catálogo real y cotización desde cada ficha", async ({ page }) => {
         "Por confirmar",
       ][i],
     );
+    if (name === "Parque acuático") {
+      const photo = page.locator("#gallery img").first();
+      await expect(photo).toHaveAttribute("alt", /toboganes amarillos/);
+      await photo.evaluate((img: HTMLImageElement) => img.decode());
+      await expect(page.getByText("Ilustración referencial")).toHaveCount(0);
+    }
     if (i === 1)
       await page.locator("main video").evaluate(async (v: HTMLVideoElement) => {
         await v.play();

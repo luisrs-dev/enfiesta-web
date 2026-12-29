@@ -4,8 +4,8 @@ description: Toboganes con forma de tiburón que desembocan en una piscina infla
 published: true
 detail: true
 order: 3
-photos: ["../../assets/inflables/parque.jpg"]
-views: ["Ilustración de piscina azul y toboganes bajo la boca del tiburón"]
+photos: ["../../assets/inflables/parque-acuatico.png"]
+views: ["Dos toboganes amarillos bajo la boca de un tiburón y una piscina azul"]
 dimensions: "Por confirmar"
 ---
 
