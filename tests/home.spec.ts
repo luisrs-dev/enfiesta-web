@@ -43,7 +43,8 @@ for (const width of [320, 1366])
     await page.setViewportSize({ width, height: 900 });
     let loaded = false;
     page.on("request", (req) => {
-      if (req.url().endsWith(".mp4")) loaded = true;
+      if (req.url().endsWith(".mp4") && !req.url().includes("/videos/inicio"))
+        loaded = true;
     });
     await page.goto("/");
     await page.locator("#cabina-360").click();
@@ -137,3 +138,42 @@ for (const width of [320, 1366])
     await faq.getByText("Ir al cotizador").click();
     await expect(page).toHaveURL("/#cotizar");
   });
+for (const width of [320, 1366])
+  test("Portada y cotización rápida " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const film = page.locator("#hero-film");
+    await expect(film).toHaveAttribute(
+      "src",
+      width === 320 ? "/videos/inicio-movil.mp4" : "/videos/inicio.mp4",
+    );
+    await expect(film).toHaveJSProperty("muted", true);
+    await page.getByRole("button", { name: "Pausar video de fondo" }).click();
+    await expect(film).toHaveJSProperty("paused", true);
+    const panel = page.locator("#rapida");
+    if (width === 320) await panel.locator("summary").click();
+    await panel.locator("#quick-service").selectOption("Metegol");
+    await panel.locator("#quick-service").selectOption("Juegos acuáticos");
+    await expect(
+      page.locator("#cotizar").getByLabel("Metegol"),
+    ).not.toBeChecked();
+    await panel.locator("[data-field=Evento]").selectOption("Colegios");
+    await panel.locator("[data-field=Fecha]").fill("2030-05-05");
+    await panel.locator("[data-field=Invitados]").fill("55");
+    await panel.getByText("Continuar").click();
+    await expect(page).toHaveURL(/#cotizar$/);
+    const form = page.locator("#cotizar");
+    await expect(form.getByLabel("Juegos acuáticos")).toBeChecked();
+    await expect(form.locator("[name=Evento]")).toHaveValue("Colegios");
+    await expect(form.locator("[name=Fecha]")).toHaveValue("2030-05-05");
+    await expect(form.locator("[name=Invitados]")).toHaveValue("55");
+    await expect(form.locator("output")).toContainText("Invitados: 55");
+  });
+test("Movimiento reducido conserva la foto", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("#hero-film")).not.toHaveAttribute("src", /.+/);
+  await expect(
+    page.getByRole("button", { name: "Reproducir video de fondo" }),
+  ).toBeVisible();
+});

@@ -5,6 +5,7 @@ import Faq from "../components/home/Faq.astro";
 import { Image } from "astro:assets";
 import everest from "../assets/inflables/everest.jpg";
 import park from "../assets/inflables/parque-acuatico.png";
+import QuickQuote from "../components/home/QuickQuote.astro";
 import Hero from "../components/home/Hero.astro";
 import Card from "../components/services/Card.astro";
 import Quote from "../components/home/Quote.astro";
@@ -16,6 +17,8 @@ import { Sparkles, MessageCircle } from "@lucide/astro";
 const services = (
   await getCollection("services", (s) => s.data.published)
 ).sort((a, b) => a.data.order - b.data.order);
+const options = [...services.map((s) => s.data.title)];
+options.splice(1, 0, "Juegos acuáticos");
 ---
 
 <BaseLayout
@@ -23,6 +26,7 @@ const services = (
   description="Arriendo de cabina 360°, cabina fotográfica y juegos inflables en Talca. Cotiza tu matrimonio, cumpleaños o evento de empresa y consulta traslados en el Maule."
 >
   <Hero />
+  <QuickQuote services={options} />
   <section id="servicios" class="wrap py-16">
     <div class="eyebrow justify-center">
       <Sparkles size={18} />
@@ -69,7 +73,7 @@ const services = (
       {services
         .filter((s) => s.id !== "juegos-inflables")
         .map((service) => (
-          <Card service={service} />
+          <Card service={service} featured />
         ))}
     </div>
   </section>
@@ -89,7 +93,7 @@ const services = (
     </a>
   </section>
   <InstagramGallery />
-  <section class="wrap py-12">
+  <section class="wrap coverage">
     <h2>Eventos en Talca y el Maule</h2>
     <p>
       Trabajamos desde Talca. Si tu evento es en otra comuna, indícanos el
@@ -102,9 +106,17 @@ const services = (
     </div>
   </section>
   <Faq />
-  <Quote
-    services={[...services.map((s) => s.data.title), "Juegos acuáticos"]}
-  />
+  <div class="finish">
+    <Quote services={options} />
+  </div>
+  <svg
+    class="block w-full h-12 bg-soft"
+    viewBox="0 0 1440 50"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path fill="var(--color-ink)" d="M0 24 Q300 -20 700 22T1440 12V50H0Z" />
+  </svg>
   {business.whatsapp && (
     <a
       href={"https://wa.me/" + business.whatsapp}
@@ -116,6 +128,68 @@ const services = (
   )}
 </BaseLayout>
 <style>
+  #packs,
+  .coverage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    margin-block: 3.5rem;
+    border-radius: 2rem;
+    background: linear-gradient(120deg, #f6ebff, #e1f8ff);
+  }
+  #packs {
+    background: linear-gradient(
+      115deg,
+      var(--color-secondary-hover),
+      #9024a4 62%,
+      var(--color-primary-hover)
+    );
+    color: white;
+  }
+  #packs p {
+    color: white;
+  }
+  #packs a {
+    background: white;
+    padding: 0.95rem 1.4rem;
+    border-radius: 2rem;
+  }
+  #packs::before,
+  .coverage::before {
+    content: "";
+    position: absolute;
+    right: -4rem;
+    top: -6rem;
+    width: 20rem;
+    height: 20rem;
+    border-radius: 100%;
+    border: 2rem solid #ffffff24;
+    box-shadow: 0 0 0 2rem #ffffff17;
+    z-index: -1;
+  }
+  .coverage::before {
+    border-color: #65d0f233;
+  }
+  .coverage p {
+    max-width: 45rem;
+  }
+  .finish :global(#cotizar) {
+    background:
+      radial-gradient(ellipse at 0% 80%, #65d0f236, transparent 42%),
+      radial-gradient(ellipse at 100% 15%, #e6006518, transparent 48%),
+      var(--color-soft);
+  }
+  #servicios :global(a) {
+    transition:
+      transform 0.22s,
+      box-shadow 0.22s;
+  }
+  #servicios :global(a:hover) {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 27px #24152f21;
+  }
+
   @media (min-width: 40rem) {
     #servicios :global(#metegol) {
       grid-column: 1/-1;

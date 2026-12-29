@@ -1,148 +1,302 @@
 ---
-import { Picture } from "astro:assets";
-import { MapPin, ArrowDown, MessageCircle, Star } from "@lucide/astro";
-import photo from "../../assets/hero-temporal.png";
+import { Image } from "astro:assets";
+import { MapPin, ArrowDown, MessageCircle, Pause, Play } from "@lucide/astro";
+import poster from "../../assets/fiesta-espuma.jpeg";
 import { business } from "../../config/business";
 ---
 
-<section class="bg-soft overflow-hidden">
-  <div class="wrap grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
-    <div>
-      <div class="eyebrow">
-        <MapPin size={18} />
-        {business.region}
-      </div>
-      <h1>
-        Cabina 360°, <span class="text-primary">fotocabina</span> y juegos inflables en
-        Talca
-      </h1>
-      <p class="mt-6 text-lg max-w-md">
-        Entretención para matrimonios, cumpleaños y eventos de empresa en el
-        Maule. Elige tus servicios y consulta por tu fecha.
-      </p>
-      <div class="flex items-center flex-wrap gap-6 mt-8">
-        <a class="btn" href="#cotizar">
-          <MessageCircle size={21} />
-          Cotizar mi evento
-        </a>
-        <a
-          class="flex gap-2 items-center font-bold text-secondary hover:underline"
-          href="#servicios"
-        >
-          Ver servicios <ArrowDown size={18} />
-        </a>
-      </div>
+<section class="hero" aria-labelledby="welcome">
+  <Image
+    src={poster}
+    alt=""
+    widths={[480, 800, 1200, 1600]}
+    sizes="100vw"
+    priority
+    class="backdrop"
+  />
+  <video
+    class="backdrop"
+    id="hero-film"
+    aria-hidden="true"
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+  ></video>
+  <div class="shade"></div>
+  <div class="wrap stage">
+    <div class="location">
+      <MapPin size={17} aria-hidden="true" /> {business.city} y{" "}
+      {business.region}
     </div>
-    <figure>
-      <Picture
-        fallbackFormat="webp"
-        src={photo}
-        formats={["avif"]}
-        widths={[360, 540, 760, 1080]}
-        sizes="(min-width:1024px) 45vw, 90vw"
-        alt="Niños bajando por un resbalín inflable de colores"
-        priority
-      />
-      <figcaption>Imagen referencial</figcaption>
-      <svg class="spark" viewBox="0 0 100 100" aria-hidden="true">
-        <path
-          d="M50 0Q55 45 100 50Q55 55 50 100Q45 55 0 50Q45 45 50 0"
-          fill="currentColor"
-        />
-      </svg>
-      <div aria-hidden="true" class="badge">
-        <Star fill="currentColor" stroke-width="1" size="100%" />
-        <svg viewBox="0 0 50 50">
-          <path
-            d="M18 18v4m12-4v4M13 29q10 14 22 0"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="4"
-            stroke-linecap="round"
-          />
+    <h1 id="welcome">
+      ¡Que empiece
+      <br />
+      la{" "}
+      <span>
+        diversión!
+        <svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none">
+          <path d="M3 17Q120 -7 297 11Q156 5 3 20Z" fill="currentColor" />
         </svg>
-      </div>
-      <svg class="rays" viewBox="0 0 80 80" aria-hidden="true">
-        <path
-          d="M10 35L17 6M29 44L55 17M42 63L72 55"
-          stroke="currentColor"
-          stroke-width="9"
-          stroke-linecap="round"
-        />
+      </span>
+      <svg
+        class="burst"
+        viewBox="0 0 76 76"
+        aria-hidden="true"
+        fill="none"
+        stroke-width="8"
+        stroke-linecap="round"
+      >
+        <path stroke="#65d0f2" d="M10 36 18 6" />
+        <path stroke="#ff69ac" d="M28 47 57 17" />
+        <path stroke="#b6df00" d="M42 65 70 58" />
       </svg>
-    </figure>
+    </h1>
+    <p>
+      Juegos inflables, cabina 360° y atracciones para cumpleaños, matrimonios y
+      eventos de empresa en Talca y el Maule.
+    </p>
+    <div class="actions">
+      <a href="#cotizar" class="btn">
+        <MessageCircle size={21} />
+        Cotizar mi evento
+      </a>
+      <a href="#servicios" class="explore">
+        Ver servicios <ArrowDown size={18} />
+      </a>
+    </div>
   </div>
+  <button
+    hidden
+    id="motion"
+    type="button"
+    aria-controls="hero-film"
+    aria-label="Reproducir video de fondo"
+  >
+    <Pause class="pause" size={20} />
+    <Play class="play" size={20} />
+  </button>
+  <svg
+    class="wave"
+    aria-hidden="true"
+    viewBox="0 0 1440 70"
+    preserveAspectRatio="none"
+  >
+    <path fill="white" d="M0 25Q340 93 780 39T1440 29V70H0Z" />
+  </svg>
 </section>
-<style>
-  h1 {
-    font-size: clamp(2.25rem, 8.7vw, 4.45rem);
-    text-wrap: balance;
+<script>
+  const film = document.querySelector<HTMLVideoElement>("#hero-film")!;
+  const control = document.querySelector<HTMLButtonElement>("#motion")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const saver = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection?.saveData;
+  let enabled = !reduced.matches && !saver;
+  let visible = false;
+  function sync() {
+    if (!enabled || !visible || document.hidden) {
+      film.pause();
+      return;
+    }
+    if (!film.src)
+      film.src = matchMedia("(max-width: 680px)").matches
+        ? "/videos/inicio-movil.mp4"
+        : "/videos/inicio.mp4";
+    film.muted = true;
+    film.play().catch(() => {
+      if (!film.paused || !visible || document.hidden) return;
+      enabled = false;
+    });
   }
-  figure {
+  function showState() {
+    control.classList.toggle("playing", !film.paused);
+    control.setAttribute(
+      "aria-label",
+      film.paused ? "Reproducir video de fondo" : "Pausar video de fondo",
+    );
+  }
+  film.addEventListener("playing", () => {
+    film.classList.add("ready");
+    showState();
+  });
+  film.addEventListener("pause", showState);
+  film.addEventListener("error", () => {
+    film.classList.remove("ready");
+    control.hidden = true;
+    enabled = false;
+  });
+  control.hidden = false;
+  control.onclick = () => {
+    enabled = film.paused;
+    sync();
+  };
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      enabled = false;
+      sync();
+      film.classList.remove("ready");
+    }
+  });
+  document.addEventListener("visibilitychange", sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(film);
+</script>
+<style>
+  .hero {
     position: relative;
     isolation: isolate;
-    margin: 0 3%;
+    overflow: hidden;
+    background: var(--color-ink);
+    color: white;
   }
-  figure:before,
-  figure :global(img) {
-    border-radius: 46% 54% 40% 60% / 55% 43% 57% 45%;
-  }
-  figure:before {
-    content: "";
+  .backdrop,
+  .shade {
     position: absolute;
-    inset: 1% -2% -2% 1%;
-    background: var(--color-secondary);
-    transform: rotate(8deg);
-    z-index: -1;
-  }
-  figure :global(img) {
+    inset: 0;
     width: 100%;
-    aspect-ratio: 1.06;
+    height: 100%;
     object-fit: cover;
-    border: 6px solid white;
+    pointer-events: none;
   }
-  figcaption {
-    position: absolute;
-    right: 0;
-    bottom: -1rem;
-    font-size: 0.75rem;
-    color: var(--color-muted);
+  video {
+    opacity: 0;
+    transition: opacity 0.35s;
   }
-  .spark,
-  .badge,
-  .rays {
-    position: absolute;
+  video.ready {
+    opacity: 1;
   }
-  .spark {
-    top: 7%;
-    left: 3%;
-    width: 12%;
+  .shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(25, 9, 47, 0.94),
+        rgba(37, 12, 61, 0.77) 34%,
+        rgba(29, 7, 45, 0.15) 78%
+      ),
+      linear-gradient(0deg, #18073577, transparent 50%);
+  }
+  .stage {
+    position: relative;
+    padding: clamp(4rem, 7vw, 7.5rem) 0 clamp(8rem, 10vw, 11rem);
+  }
+  .location,
+  .actions,
+  .explore {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .location {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    font-size: 0.8rem;
+  }
+  .location :global(svg) {
     color: var(--color-sky-party);
   }
-  .badge {
-    bottom: 5%;
-    left: 1%;
-    width: 23%;
-    aspect-ratio: 1;
+  h1 {
+    width: fit-content;
+    position: relative;
+    font-size: clamp(2.55rem, 7vw, 6.7rem);
+    letter-spacing: -0.035em;
+    line-height: 1.07;
+    margin: 1.15rem 0 2rem;
+  }
+  h1 span {
     color: var(--color-lime-party);
-    transform: rotate(-16deg);
+    position: relative;
   }
-  .badge svg:last-child {
+  h1 span svg {
     position: absolute;
-    width: 48%;
-    left: 26%;
-    top: 29%;
-    color: var(--color-ink);
+    bottom: -0.1em;
+    left: 0;
+    width: 100%;
+    height: 0.19em;
+    color: #ff5da5;
   }
-  .rays {
-    right: 0;
-    top: 0;
-    width: 14%;
-    color: var(--color-primary);
+  .burst {
+    position: absolute;
+    width: 0.72em;
+    right: -0.69em;
+    top: -0.32em;
   }
-  @media (min-width: 64rem) {
+  p {
+    color: white;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    max-width: 32rem;
+    line-height: 1.6;
+  }
+  .actions {
+    gap: 1.4rem;
+    flex-wrap: wrap;
+    margin-top: 1.8rem;
+  }
+  .explore {
+    font-weight: 800;
+    min-height: 44px;
+  }
+  .explore:hover {
+    text-decoration: underline;
+  }
+  .wave {
+    position: absolute;
+    bottom: -1px;
+    width: 100%;
+    height: 4rem;
+    pointer-events: none;
+  }
+  button {
+    position: absolute;
+    bottom: 7.5rem;
+    right: 5%;
+    background: #17072499;
+    border: 1px solid #ffffffaa;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    cursor: pointer;
+  }
+  button:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+  button:not(.playing) :global(.pause),
+  button.playing :global(.play) {
+    display: none;
+  }
+  :focus-visible {
+    outline-color: white;
+  }
+  @media (max-width: 680px) {
+    .stage {
+      padding: 7rem 0 6.3rem;
+    }
     h1 {
-      font-size: clamp(3.4rem, 5.35vw, 4.45rem);
+      font-size: clamp(2.4rem, 11.5vw, 4.8rem);
+    }
+    .location {
+      font-size: 0.69rem;
+    }
+    .shade {
+      background: linear-gradient(0deg, #1d0b38fa 2%, #1d0b38c9 58%, #18042a44);
+    }
+    button {
+      top: 1rem;
+      bottom: auto;
+    }
+    .actions {
+      gap: 0.6rem 1rem;
+    }
+    .btn {
+      font-size: 0.94rem;
+    }
+    .wave {
+      height: 2rem;
     }
   }
 </style>

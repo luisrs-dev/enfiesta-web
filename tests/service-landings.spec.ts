@@ -11,7 +11,8 @@ for (const [slug, title] of [
       await page.setViewportSize({ width, height: 900 });
       let requested = false;
       page.on("request", (r) => {
-        if (r.url().endsWith(".mp4")) requested = true;
+        if (r.url().endsWith(".mp4") && !r.url().includes("/videos/inicio"))
+          requested = true;
       });
       await page.goto("/");
       if (width === 320) {

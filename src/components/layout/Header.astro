@@ -1,9 +1,21 @@
 ---
-import { Menu, ChevronDown, MessageCircle } from "@lucide/astro";
+import {
+  Castle,
+  Droplets,
+  PartyPopper,
+  CalendarDays,
+  Images,
+  MapPin,
+  Phone,
+  Mail,
+  Menu,
+  ChevronDown,
+  MessageCircle,
+} from "@lucide/astro";
 import { catalog } from "../../utils/inflables";
 import { Image } from "astro:assets";
 import Brand from "../shared/Brand.astro";
-import { events } from "../../config/business";
+import { business, events } from "../../config/business";
 interface Props {
   services: { id: string; data: { title: string; landing: boolean } }[];
 }
@@ -17,6 +29,24 @@ const groups = [
 ] as const;
 ---
 
+{Astro.url.pathname === "/" && (
+  <div class="contact-strip">
+    <div class="wrap">
+      <span>
+        <MapPin size={15} />
+        {business.city} · {business.region}
+      </span>
+      <a href={"tel:+" + business.whatsapp}>
+        <Phone size={14} />
+        {business.phone}
+      </a>
+      <a href={"mailto:" + business.email}>
+        <Mail size={15} />
+        {business.email}
+      </a>
+    </div>
+  </div>
+)}
 <header>
   <div class="wrap flex items-center justify-between gap-3">
     <Brand />
@@ -29,7 +59,8 @@ const groups = [
       </a>
       <details class="games">
         <summary>
-          Juegos inflables <ChevronDown size={16} />
+          <Castle class="nav-icon" size={20} /> Juegos inflables{" "}
+          <ChevronDown size={16} />
         </summary>
         <div>
           {groups.map(([label, href, items]) => (
@@ -60,9 +91,18 @@ const groups = [
           </a>
         </div>
       </details>
+      <a class="nav-link" href="/juegos-acuaticos/">
+        <Droplets class="nav-icon" size={20} />
+        Acuáticos
+      </a>
       {["Servicios", "Eventos"].map((label, i) => (
         <details>
           <summary>
+            {i ? (
+              <CalendarDays class="nav-icon" size={19} />
+            ) : (
+              <PartyPopper class="nav-icon" size={19} />
+            )}{" "}
             {label}
             <ChevronDown size={16} />
           </summary>
@@ -85,7 +125,7 @@ const groups = [
             : "/#galeria"
         }
       >
-        Galería
+        <Images class="nav-icon" size={19} /> Galería
       </a>
     </nav>
     <a
@@ -137,6 +177,52 @@ const groups = [
   });
 </script>
 <style>
+  .contact-strip {
+    color: white;
+    font-size: 0.8rem;
+    background: linear-gradient(
+      105deg,
+      var(--color-secondary-hover),
+      var(--color-primary-hover)
+    );
+    font-weight: 700;
+  }
+  .contact-strip .wrap,
+  .contact-strip span,
+  .contact-strip a,
+  .nav-link,
+  nav > a {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .contact-strip .wrap {
+    gap: 1.6rem;
+    min-height: 36px;
+  }
+  .contact-strip span {
+    margin-right: auto;
+  }
+  .contact-strip a:hover {
+    text-decoration: underline;
+  }
+  .contact-strip a:focus-visible {
+    outline-color: white;
+  }
+  nav :global(.nav-icon) {
+    color: var(--color-secondary);
+  }
+  @media (max-width: 42rem) {
+    .contact-strip {
+      display: none;
+    }
+  }
+  @media (min-width: 68rem) and (max-width: 78rem) {
+    nav :global(.nav-icon) {
+      display: none;
+    }
+  }
+
   header {
     position: relative;
     z-index: 5;

@@ -10,11 +10,14 @@ import {
   Target,
   ArrowUpRight,
 } from "@lucide/astro";
+import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 interface Props {
+  featured?: boolean;
   service: CollectionEntry<"services">;
 }
 const { id, data } = Astro.props.service;
+const photo = Astro.props.featured && data.gallery[0];
 const Icon =
   [Castle, Video, Camera, PartyPopper, Timer, Bubbles, Orbit, Target][
     data.order
@@ -25,8 +28,19 @@ const Icon =
   href={data.landing ? "/" + id + "/" : "#cotizar"}
   data-service={data.landing ? undefined : data.title}
   id={id}
-  class="group rounded-3xl bg-white p-7 shadow-card border border-line hover:border-secondary"
+  class:list={[
+    "group rounded-3xl bg-white p-7 shadow-card border border-line hover:border-secondary",
+    photo && "featured",
+  ]}
 >
+  {photo && (
+    <Image
+      src={photo.src}
+      width={Math.min(740, photo.src.width)}
+      alt=""
+      class="cover"
+    />
+  )}
   <div class="flex justify-between items-center mb-5">
     <span class="p-4 rounded-2xl bg-soft text-secondary">
       <Icon size={32} />
@@ -36,3 +50,47 @@ const Icon =
   <h3>{data.title}</h3>
   <p class="mt-3">{data.description}</p>
 </a>
+
+<style>
+  .featured {
+    position: relative;
+    overflow: hidden;
+    padding: 1.4rem;
+  }
+  .featured .cover {
+    display: block;
+    object-fit: cover;
+    width: calc(100% + 2.8rem);
+    max-width: none;
+    height: 12rem;
+    margin: -1.4rem -1.4rem -1.9rem;
+    object-position: center 42%;
+  }
+  .featured span {
+    background: white;
+    box-shadow: var(--shadow-card);
+    padding: 0.8rem;
+    border: 1px solid var(--color-line);
+  }
+  .featured div {
+    position: relative;
+    align-items: end;
+    margin-bottom: 0.85rem;
+  }
+  .featured div :global(svg.text-primary) {
+    margin-bottom: 0.15rem;
+  }
+  @media (min-width: 40rem) {
+    #metegol.featured {
+      padding-left: calc(45% + 2rem);
+      min-height: 15rem;
+    }
+    #metegol.featured .cover {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      height: 100%;
+      margin: 0;
+    }
+  }
+</style>

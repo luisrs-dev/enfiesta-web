@@ -1,0 +1,257 @@
+---
+import {
+  Castle,
+  CalendarDays,
+  Users,
+  PartyPopper,
+  ArrowRight,
+  ChevronDown,
+} from "@lucide/astro";
+import { events } from "../../config/business";
+interface Props {
+  services: string[];
+}
+const { services } = Astro.props;
+---
+
+<section id="rapida" class="wrap" hidden aria-label="Cotización rápida">
+  <details open>
+    <summary>
+      Arma tu cotización <ChevronDown size={20} />
+    </summary>
+    <div class="options">
+      <label>
+        <span>
+          <Castle />
+          Servicio
+        </span>
+        <select id="quick-service">
+          <option value="">Elige un servicio</option>
+          {services.map((item) => (
+            <option>{item}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>
+          <PartyPopper />
+          Celebración
+        </span>
+        <select data-field="Evento">
+          <option value="">Tipo de evento</option>
+          {[...events, "Otro"].map((item) => (
+            <option>{item}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>
+          <CalendarDays />
+          Día del evento
+        </span>
+        <input type="date" data-field="Fecha" />
+      </label>
+      <label>
+        <span>
+          <Users />
+          Invitados
+        </span>
+        <input
+          type="number"
+          min="1"
+          inputmode="numeric"
+          placeholder="Ej. 50"
+          data-field="Invitados"
+        />
+      </label>
+      <a href="#cotizar" class="btn">
+        Continuar <ArrowRight size={18} />
+      </a>
+    </div>
+  </details>
+</section>
+<script>
+  const panel = document.getElementById("rapida")!;
+  const form = document.querySelector<HTMLFormElement>("#cotizar form")!;
+  const details = panel.querySelector("details")!;
+  const small = matchMedia("(max-width: 760px)");
+  details.open = !small.matches;
+  small.addEventListener("change", () => (details.open = !small.matches));
+  const service = panel.querySelector<HTMLSelectElement>("#quick-service")!;
+  const boxes = Array.from(
+    form.querySelectorAll<HTMLInputElement>('[name="Servicio"]'),
+  );
+  let previous: HTMLInputElement | undefined;
+  service.onchange = () => {
+    if (previous) previous.checked = false;
+    const selected = boxes.find((box) => box.value === service.value);
+    previous = selected && !selected.checked ? selected : undefined;
+    if (selected) selected.checked = true;
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  form.addEventListener("change", (event) => {
+    if (
+      !(event.target instanceof HTMLInputElement) ||
+      event.target.name !== "Servicio"
+    )
+      return;
+    if (event.target === previous) previous = undefined;
+    if (!boxes.some((box) => box.checked && box.value === service.value))
+      service.value = "";
+  });
+  const fields = panel.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+    "[data-field]",
+  );
+  for (const field of fields) {
+    const target = form.querySelector<HTMLInputElement | HTMLSelectElement>(
+      '[name="' + field.dataset.field + '"]',
+    )!;
+    if (field instanceof HTMLInputElement && field.type === "date")
+      field.min = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "America/Santiago",
+      }).format(new Date());
+    field.oninput = () => {
+      target.value = field.value;
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    target.addEventListener("input", () => {
+      field.value = target.value;
+    });
+  }
+  panel.querySelector("a")!.onclick = (e) => {
+    for (const field of fields)
+      if (!field.reportValidity()) {
+        e.preventDefault();
+        return;
+      }
+    const next = boxes.some((box) => box.checked)
+      ? form.querySelector<HTMLInputElement>('[name="Nombre"]')
+      : boxes[0];
+    next?.focus({ preventScroll: true });
+  };
+  panel.hidden = false;
+</script>
+<style>
+  @media (scripting: enabled) {
+    section[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+  @media (max-width: 760px) {
+    section[hidden] .options {
+      display: none;
+    }
+  }
+  section {
+    position: relative;
+    margin-top: -5rem;
+    background: white;
+    box-shadow: 0 14px 44px #3712501c;
+    border-radius: 1.65rem;
+    border: 1px solid var(--color-line);
+    padding: 1.55rem;
+  }
+  summary {
+    display: none;
+  }
+  .options {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1.25fr 1.15fr 1fr 0.8fr auto;
+    gap: 1rem;
+  }
+  label {
+    min-width: 0;
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-line);
+  }
+  label:first-child {
+    border: 0;
+    padding-left: 0.4rem;
+  }
+  span,
+  summary {
+    font-weight: 800;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  span {
+    display: flex;
+    font-size: 0.92rem;
+  }
+  span :global(svg) {
+    width: 19px;
+    color: var(--color-secondary);
+  }
+  select,
+  input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 2.5rem;
+    color: var(--color-muted);
+    font-size: 1rem;
+    background: white;
+    border-radius: 0.3rem;
+  }
+  select {
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 1050px) {
+    .options {
+      grid-template-columns: 1fr 1fr;
+    }
+    label {
+      padding: 0;
+      border: 0;
+    }
+    .btn {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 760px) {
+    @media (scripting: enabled) {
+      section[hidden] {
+        display: block;
+        visibility: hidden;
+      }
+    }
+    @media (max-width: 760px) {
+      section[hidden] .options {
+        display: none;
+      }
+    }
+    section {
+      margin-top: -3.5rem;
+      padding: 1rem 1.2rem;
+    }
+    summary {
+      display: flex;
+      justify-content: space-between;
+      min-height: 44px;
+      font-size: 1.15rem;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] summary :global(svg) {
+      transform: rotate(180deg);
+    }
+    .options {
+      margin-top: 1rem;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    label:first-child {
+      padding: 0;
+    }
+    select,
+    input {
+      border: 1px solid var(--color-line);
+      padding: 0 0.65rem;
+      height: 44px;
+      margin-top: 0.3rem;
+    }
+  }
+</style>

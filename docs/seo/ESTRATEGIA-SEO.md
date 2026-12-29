@@ -33,3 +33,9 @@ Canonical absoluto en https://enfiesta.cl con barra final, idioma es-CL y og:loc
 ## Categorías de inflables
 
 La colección products usa category con valores seco o agua. El catálogo completo vive en /juegos-inflables/ y #secos filtra sin crear otra página indexable. /juegos-acuaticos/ agrupa solo modelos de agua y enlaza la fiesta de espuma como complemento. Las fichas mantienen su URL y canonical bajo /juegos-inflables/. No se generan páginas por comuna. Confirmar el traslado de los juegos de agua según el recinto.
+
+## Portada y cotización
+
+La portada usa la foto de la fiesta de espuma como imagen prioritaria. Los archivos inicio.mp4 e inicio-movil.mp4 son montajes sin audio de espuma, Everest, Metegol y cabina 360°. Hasta 680 px se selecciona el vertical. Se respeta movimiento reducido y ahorro de datos cuando el navegador lo indica. La reproducción de fondo queda fuera de video_play.
+
+La barra opcional transfiere servicio, evento, día e invitados al cotizador del mismo documento. No persiste valores, no los incluye en la URL y no abre WhatsApp sin la acción final. Revisar el encuadre, teclado, pausa, tráfico móvil y métricas de carga al publicar.

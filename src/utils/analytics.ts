@@ -233,6 +233,7 @@ function startAnalytics(id: string, path: string, service?: string) {
       if (
         !send ||
         !(target instanceof HTMLVideoElement) ||
+        target.id === "hero-film" ||
         !target.currentSrc ||
         played.has(target.currentSrc)
       )
