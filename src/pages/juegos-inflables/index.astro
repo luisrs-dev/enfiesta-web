@@ -101,18 +101,27 @@ const questions = [
                       width={Math.min(data.photos[0].width, 800)}
                       src={data.photos[0]}
                       alt={data.title}
-                      class="w-full aspect-[4/3] object-cover"
+                      class:list={[
+                        "w-full aspect-[4/3] object-cover",
+                        { "object-[center_22%]": id === "everest" },
+                      ]}
                     />
                   </a>
                 ) : (
                   <Image
                     src={data.photos[0]}
                     alt={data.title}
-                    class="w-full aspect-[4/3] object-cover"
+                    class:list={[
+                      "w-full aspect-[4/3] object-cover",
+                      { "object-[center_22%]": id === "everest" },
+                    ]}
                   />
                 )}
                 <div class="p-6">
                   <h3>{data.title}</h3>
+                  {id === "parque-acuatico" && (
+                    <small class="text-muted">Ilustración referencial</small>
+                  )}
                   <p class="my-3">{data.description}</p>
                   {detail ? (
                     <>

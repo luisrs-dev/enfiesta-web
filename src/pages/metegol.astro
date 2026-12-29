@@ -1,0 +1,28 @@
+---
+import ServiceLanding from "../layouts/ServiceLanding.astro";
+import { PartyPopper, Flag, Trophy } from "@lucide/astro";
+const ideas = [
+  [
+    PartyPopper,
+    "Cumpleaños",
+    "Cada invitado elige un blanco y desafía a un amigo a acertar en el mismo lugar.",
+  ],
+  [
+    Flag,
+    "Alianzas escolares",
+    "Alternen los tiros entre alianzas y sumen los aciertos de cada equipo. En caso de empate, jueguen una ronda extra.",
+  ],
+  [
+    Trophy,
+    "Encuentros de empresa",
+    "Armen parejas por área. Una persona elige el objetivo y la otra patea. En el siguiente turno, cambien de rol.",
+  ],
+] as const;
+---
+
+<ServiceLanding
+  slug="metegol"
+  {ideas}
+  description="Arrienda Metegol en Talca para cumpleaños, alianzas escolares y eventos de empresa. Mira el video del juego y consulta por traslado en el Maule."
+  intro="¿A qué blanco le vas a apuntar? En Metegol, cada tiro al arco es un desafío de precisión. Juega por turnos con tus amigos o arma equipos y lleva la cuenta de los aciertos."
+/>

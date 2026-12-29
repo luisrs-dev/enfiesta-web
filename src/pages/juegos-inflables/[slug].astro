@@ -30,7 +30,26 @@ const { Content } = await render(product);
   image={photos[0]}
 >
   <article class="wrap grid gap-8 py-10 md:grid-cols-2 lg:gap-14">
-    <Gallery {photos} {title} views={product.data.views} />
+    <div class="min-w-0">
+      <Gallery {photos} {title} views={product.data.views} />
+      {product.id === "parque-acuatico" && (
+        <p class="text-center text-sm text-muted">Ilustración referencial</p>
+      )}
+      {product.data.video && (
+        <figure class="mt-6">
+          <h2 class="mb-3 text-2xl">{title} en acción</h2>
+          <video
+            class="mx-auto rounded-3xl max-h-[70vh] max-w-full"
+            controls
+            playsinline
+            preload="none"
+            poster={photos[0].src}
+            src={product.data.video}
+            aria-label={title + " instalado al aire libre"}
+          ></video>
+        </figure>
+      )}
+    </div>
     <div>
       <span class="eyebrow">Juegos inflables</span>
       <h1 class="text-4xl lg:text-5xl mb-4">{title}</h1>

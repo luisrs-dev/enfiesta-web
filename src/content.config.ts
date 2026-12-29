@@ -64,6 +64,7 @@ export const collections = {
     schema: ({ image }) =>
       base.extend({
         views: z.array(z.string()).default([]),
+        video: z.string().startsWith("/videos/").endsWith(".mp4").optional(),
         photos: z.array(image()).min(1),
         order: z.number().default(99),
         pool: z.string().optional(),

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 for (const [slug, title] of [
   ["cabina-fotografica", "Cabina fotográfica"],
   ["toro-mecanico", "Toro mecánico"],
+  ["metegol", "Metegol"],
   ["reloj-mecanico", "Reloj mecánico"],
   ["fiesta-de-espuma", "Fiesta de espuma"],
 ])
@@ -51,7 +52,7 @@ for (const [slug, title] of [
           page.getByText("Libro de recuerdos", { exact: true }).first(),
         ).toBeVisible();
       }
-      if (slug === "fiesta-de-espuma") {
+      if (slug === "fiesta-de-espuma" || slug === "metegol") {
         expect(requested).toBe(false);
         await page.getByRole("link", { name: "Ver video" }).click();
         const video = page.locator("main video");

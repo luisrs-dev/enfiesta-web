@@ -15,7 +15,7 @@ for (const width of [320, 768, 1366])
       footer
         .getByRole("navigation", { name: "Servicios de Enfiesta" })
         .locator("a"),
-    ).toHaveCount(7);
+    ).toHaveCount(8);
     await expect(footer.locator('[href^="tel:"]')).toHaveAttribute(
       "href",
       "tel:+56998895920",

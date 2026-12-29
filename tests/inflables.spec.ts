@@ -32,8 +32,8 @@ test("Catálogo real y cotización desde cada ficha", async ({ page }) => {
   await expect(cards).toHaveCount(5);
   const names = [
     "Tobogán doble",
-    "Tobogán de agua con piscina",
-    "Tobogán simple de agua",
+    "Tobogán Everest",
+    "Parque acuático",
     "Deslizador de agua",
     "Saltarín con resbalín",
   ];
@@ -42,12 +42,19 @@ test("Catálogo real y cotización desde cada ficha", async ({ page }) => {
     await cards.nth(i).getByText("Ver detalles →").click();
     await expect(page.locator("h1")).toHaveText(name);
     await expect(page.locator("dd").first()).toContainText(
-      ["7 × 6 × 5", "8 × 6 × 7", "5 × 3 × 3,5", "6 × 2,5 × 2", "Por confirmar"][
-        i
-      ],
+      [
+        "7 × 6 × 5",
+        "Por confirmar",
+        "Por confirmar",
+        "6 × 2,5 × 2",
+        "Por confirmar",
+      ][i],
     );
     if (i === 1)
-      await expect(page.locator("dl")).toContainText("20 m de diámetro");
+      await page.locator("main video").evaluate(async (v: HTMLVideoElement) => {
+        await v.play();
+        v.pause();
+      });
     await page.getByRole("button", { name: "Ampliar imagen" }).click();
     if (!i) {
       await page.keyboard.press("ArrowRight");

@@ -76,7 +76,9 @@ const services = (
 </BaseLayout>
 <style>
   #servicios :global(#planetario-movil) {
-    grid-column: 1/-1;
+    @media (min-width: 64rem) {
+      grid-column: span 2;
+    }
     background: var(--color-space);
     color: white;
   }
