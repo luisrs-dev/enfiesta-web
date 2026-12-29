@@ -286,7 +286,7 @@ const communes = [...new Set(inflatableDestinations.map((d) => d.commune))];
       return;
     }
     const message = update();
-    if (form.dataset.phone)
+    if (form.dataset.phone) {
       window.open(
         "https://wa.me/" +
           form.dataset.phone +
@@ -295,7 +295,8 @@ const communes = [...new Set(inflatableDestinations.map((d) => d.commune))];
         "_blank",
         "noopener,noreferrer",
       );
-    else preview.open = true;
+      form.dispatchEvent(new Event("enfiesta:whatsapp", { bubbles: true }));
+    } else preview.open = true;
   });
   const floating = document.querySelector<HTMLElement>(
     'a.fixed[aria-label="WhatsApp"]',

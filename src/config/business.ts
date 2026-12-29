@@ -8,7 +8,6 @@ export const business = {
   city: "Talca",
   googleProfile: "",
   searchVerification: import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION || "",
-  ga4: import.meta.env.PUBLIC_GA4_ID || "",
 };
 export const events = [
   "Cumpleaños",
