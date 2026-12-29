@@ -55,61 +55,45 @@ export function initAnalytics(config: HTMLMetaElement) {
   )
     return;
   config.dataset.ready = "true";
-  let initialized = false;
   let quoteStarted = false;
   const played = new Set<string>();
   const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
-  const disabledKey = `ga-disable-${id}` as const;
-  const consent = (allowed: boolean) => ({
-    analytics_storage: allowed ? "granted" : "denied",
+  if (
+    privacy.globalPrivacyControl ||
+    navigator.doNotTrack === "1" ||
+    window[`ga-disable-${id}`]
+  )
+    return;
+
+  // Medición automática sin atribuir consentimiento al visitante.
+  window.gtag = gtag;
+  window.gtag("consent", "default", {
+    analytics_storage: "denied",
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied",
   });
-
-  window.addEventListener("enfiesta:analytics", (event) => {
-    const allowed =
-      event instanceof CustomEvent &&
-      event.detail === true &&
-      !privacy.globalPrivacyControl &&
-      navigator.doNotTrack !== "1";
-    if (allowed === Boolean(send)) return;
-    window[disabledKey] = !allowed;
-    if (!allowed) {
-      send = undefined;
-      window.gtag?.("consent", "update", consent(false));
-      return;
-    }
-    if (!initialized) {
-      if (window.gtag) return;
-      window.gtag = gtag;
-      window.gtag("consent", "default", consent(false));
-    }
-    window.gtag?.("consent", "update", consent(true));
-    send = (action) =>
-      window.gtag?.("event", action.name, {
-        page_path: path,
-        ...(service && { service_name: service }),
-        ...("location" in action && { button_location: action.location }),
-      });
-    if (initialized) return;
-    initialized = true;
-    window.gtag?.("js", new Date());
-    window.gtag?.("config", id, {
-      send_page_view: false,
-      page_location: location.origin + path,
-      page_referrer: document.referrer ? new URL(document.referrer).origin : "",
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
+  send = (action) =>
+    window.gtag?.("event", action.name, {
+      page_path: path,
+      ...(service && { service_name: service }),
+      ...("location" in action && { button_location: action.location }),
     });
-    window.gtag?.("event", "page_view", { page_path: path });
-    if (service) trackEvent({ name: "service_view" });
-    const tag = document.createElement("script");
-    tag.async = true;
-    tag.referrerPolicy = "origin";
-    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-    document.head.append(tag);
+  window.gtag?.("js", new Date());
+  window.gtag?.("config", id, {
+    send_page_view: false,
+    page_location: location.origin + path,
+    page_referrer: document.referrer ? new URL(document.referrer).origin : "",
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
   });
+  window.gtag?.("event", "page_view", { page_path: path });
+  if (service) trackEvent({ name: "service_view" });
+  const tag = document.createElement("script");
+  tag.async = true;
+  tag.referrerPolicy = "origin";
+  tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+  document.head.append(tag);
 
   document.addEventListener("click", ({ target }) => {
     if (!send || !(target instanceof Element)) return;

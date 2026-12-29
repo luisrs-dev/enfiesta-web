@@ -9,4 +9,4 @@
 
 ## Google Analytics 4
 
-Antes de activar la medición, revisar [configuración de GA4, consentimiento y pruebas](GA4.md). Incluir el archivo público .env.production en el commit que se compila. Validar un solo page_view por navegación y comprobar la revocación en ambos dominios.
+Antes de activar la medición, revisar [configuración de GA4, privacidad y pruebas](GA4.md). Incluir el archivo público .env.production en el commit que se compila. Validar un solo page_view por navegación y comprobar la revocación en ambos dominios.
